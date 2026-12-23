@@ -1,6 +1,7 @@
 *
 !pyproject.toml
 !uv.lock
+!hatch_build.py
 !README.md
 !LICENSE
 !src
