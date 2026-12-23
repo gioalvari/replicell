@@ -15,9 +15,9 @@ already built, run `uv build --wheel`. To use the resulting wheel elsewhere,
 choose **one** of these installs (adjust the path to the wheel as needed):
 
 ```sh
-uv tool install --python 3.12 "./dist/replicell-0.6.0-py3-none-any.whl[anndata]"
+uv tool install --python 3.12 "./dist/replicell-0.7.0-py3-none-any.whl[anndata]"
 # Or, in a Python 3.12 project environment, with the optional AnnData adapter:
-uv pip install "./dist/replicell-0.6.0-py3-none-any.whl[anndata]"
+uv pip install "./dist/replicell-0.7.0-py3-none-any.whl[anndata]"
 ```
 
 R is still required: install R with the `edgeR` and `sandwich` packages

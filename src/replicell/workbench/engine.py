@@ -2,9 +2,9 @@
 
 The engine writes normalized pseudonymous inputs to a private temporary
 directory, runs
-``Rscript --vanilla stats/workbench.R INPUT_DIR OUTPUT_TSV ROBUSTNESS_TSV`` with
-a minimal environment, validates the one-row TSV contract and the
-robustness sidecar, and returns aggregate fit fields only.
+``Rscript --vanilla stats/workbench.R INPUT_DIR OUTPUT_TSV ROBUSTNESS_TSV
+DIAGNOSTICS_TSV`` with a minimal environment, validates the one-row TSV
+contract and both sidecars, and returns aggregate fit fields only.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from replicell.runtime import stats_dir
+from replicell.workbench.diagnostics import parse_diagnostics
 from replicell.workbench.robustness import parse_robustness
 
 STATS_DIR = stats_dir()
@@ -199,7 +200,7 @@ def fit(prepared: PreparedLike, rscript: Path) -> dict[str, Any]:
     -------
     dict
         estimate, se, df, ci_low, ci_high, p_value, verdict, versions and
-        the validated ``robustness`` object.
+        the validated ``robustness`` and ``diagnostics`` objects.
 
     Raises
     ------
@@ -216,6 +217,7 @@ def fit(prepared: PreparedLike, rscript: Path) -> dict[str, Any]:
         inputs.mkdir(mode=0o700)
         output = root / "fit.tsv"
         sidecar = root / "robustness.tsv"
+        diag = root / "diagnostics.tsv"
         try:
             prepared.write(inputs)
             proc = subprocess.run(  # noqa: S603 - fixed argv, explicit executable
@@ -226,6 +228,7 @@ def fit(prepared: PreparedLike, rscript: Path) -> dict[str, Any]:
                     str(inputs),
                     str(output),
                     str(sidecar),
+                    str(diag),
                 ],
                 env=_env(),
                 cwd=root,
@@ -243,9 +246,15 @@ def fit(prepared: PreparedLike, rscript: Path) -> dict[str, Any]:
             raise RuntimeError(_FIT_ERROR)
         text = _read(output)
         side = _read(sidecar)
+        diag_text = _read(diag)
     out = parse_output(text, prepared.audit)
     try:
         out["robustness"] = parse_robustness(side, prepared.audit, out["estimate"])
+        out["diagnostics"] = parse_diagnostics(
+            diag_text,
+            prepared.audit.get("expected"),
+            cells=getattr(prepared, "has_cells", False),
+        )
     except ValueError:
         raise RuntimeError(_FIT_ERROR) from None
     return out

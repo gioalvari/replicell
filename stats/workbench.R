@@ -1,8 +1,9 @@
 # Workbench v0.2 engine (docs/workbench-contract.md, "Internal boundaries").
 #
-# Usage: Rscript --vanilla stats/workbench.R INPUT_DIR OUTPUT_TSV [ROBUSTNESS_TSV]
+# Usage: Rscript --vanilla stats/workbench.R INPUT_DIR OUTPUT_TSV [ROBUSTNESS_TSV [DIAGNOSTICS_TSV]]
 # Optional third argument: v0.3 diagnostics sidecar (stats/R/workbench_robustness.R,
-# docs/robustness-contract.md); the primary output is unchanged.
+# docs/robustness-contract.md); optional fourth: v0.7 diagnostics
+# (stats/R/workbench_diagnostics.R). The primary output is unchanged.
 #
 # INPUT_DIR holds normalized counts.tsv (gene, then donor columns),
 # donors.tsv (donor, group, cov1..covK; K in 0..5; rows in counts order) and
@@ -159,24 +160,29 @@ wb_write <- function(res, out) {
 }
 
 wb_main <- function(args) {
-  if (!length(args) %in% c(2L, 3L))
-    wb_fail("usage: workbench.R INPUT_DIR OUTPUT_TSV [ROBUSTNESS_TSV]")
+  if (!length(args) %in% 2:4)
+    wb_fail("usage: workbench.R INPUT_DIR OUTPUT_TSV [ROBUSTNESS_TSV [DIAGNOSTICS_TSV]]")
   for (p in c("edgeR", "sandwich"))
     if (!requireNamespace(p, quietly = TRUE)) wb_fail("required package unavailable")
   wb_check_out(args[2])
-  if (length(args) == 3L) {
-    wb_check_out(args[3])
-    if (normalizePath(dirname(args[3])) != normalizePath(dirname(args[2])) ||
-        basename(args[3]) == basename(args[2]))
-      wb_fail("robustness output must be a distinct file beside the output")
+  side <- args[-(1:2)]
+  for (p in side) {
+    wb_check_out(p)
+    if (normalizePath(dirname(p)) != normalizePath(dirname(args[2])))
+      wb_fail("sidecar outputs must be beside the output")
   }
+  if (anyDuplicated(basename(args[-1]))) wb_fail("outputs must be distinct files")
   d <- wb_load(args[1])
   res <- wb_fit(d)
-  if (length(args) == 3L) {
-    lines <- wb_robustness_lines(wb_robustness(d, res))
-    wb_write_lines(lines, args[3])
+  if (length(side)) {
+    X <- cbind("(Intercept)" = 1, case = d$case, d$cov)
+    lines <- list(wb_robustness_lines(wb_robustness(d, res)))
+    if (length(side) == 2L)
+      lines[[2]] <- wb_diagnostics_lines(d, args[1], function(Y) wb_fit_many(Y, X),
+                                         res$df, res, X)
+    for (i in seq_along(side)) wb_write_lines(lines[[i]], side[i])
     ok <- tryCatch({ wb_write(res, args[2]); TRUE }, error = function(e) FALSE)
-    if (!ok) { unlink(args[3]); wb_fail("cannot write output") }
+    if (!ok) { unlink(side); wb_fail("cannot write output") }
   } else {
     wb_write(res, args[2])
   }
@@ -190,6 +196,7 @@ local({
   if (!file.exists(p)) p <- file.path("stats", "R", "score.R")
   source(p)
   source(sub("score\\.R$", "workbench_robustness.R", p))
+  source(sub("score\\.R$", "workbench_diagnostics.R", p))
 })
 
 if (!interactive() && sys.nframe() == 0L &&

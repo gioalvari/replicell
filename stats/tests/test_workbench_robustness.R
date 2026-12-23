@@ -209,8 +209,8 @@ check("sidecar other dir rejected",
       system2(RS, c("--vanilla", shQuote(SCRIPT), shQuote(d0),
                     shQuote(file.path(root, "p.tsv")), shQuote(file.path(other, "r.tsv"))),
               stdout = FALSE, stderr = FALSE) != 0 && !file.exists(file.path(root, "p.tsv")))
-check("four args rejected",
-      system2(RS, c("--vanilla", shQuote(SCRIPT), shQuote(d0), "a", "b", "c"),
+check("five args rejected",
+      system2(RS, c("--vanilla", shQuote(SCRIPT), shQuote(d0), "a", "b", "c", "d"),
               stdout = FALSE, stderr = FALSE) != 0)
 
 # 9. Canonical demo, pseudonymized into the normalized contract in a temp dir.

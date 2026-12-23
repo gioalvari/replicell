@@ -79,7 +79,8 @@ export async function postAudit(inputs: Inputs, project: string | null, signal?:
 
 export async function postRun(inputs: Inputs, protocol_sha256: string, project: string | null, signal?: AbortSignal): Promise<Run> {
   const x = await postJson("/api/run", { ...inputs, protocol_sha256, confirmed: true }, signal, project);
-  if (!isRun(x)) throw shapeError();
+  // New runs must carry diagnostics; only older saved runs may lack them.
+  if (!isRun(x) || x.diagnostics === undefined) throw shapeError();
   return x;
 }
 

@@ -90,6 +90,6 @@ def test_run_many_requires_args(fakes: dict[str, Any], argv: list[str]) -> None:
 
 
 def test_lazy_reexports(fakes: dict[str, Any]) -> None:
-    assert replicell.__version__ == "0.6.0"
+    assert replicell.__version__ == "0.7.0"
     assert replicell.audit_many is sys.modules["replicell.multistudy"].audit_many
     assert callable(replicell.run_many)

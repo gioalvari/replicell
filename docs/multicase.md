@@ -2,7 +2,7 @@
 
 The multi-study extension adds two transport cases to the frozen T2D study and
 joins all three in one offline site. It runs locally, needs no network once the
-inputs are in place, and is unpublished personal work under local rights only.
+inputs are in place, and is personal work, not peer reviewed; its data and outputs stay local.
 
 | Case | Question | Status |
 |---|---|---|

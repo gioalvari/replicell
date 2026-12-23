@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from diag_fixture import DIAG
 
 import replicell
 from replicell import sdk
@@ -72,6 +73,7 @@ def _fake_fit(prepared: object, rscript: Path) -> dict:
         "r_version": "4.5.3",
         "edger_version": "4.10.7",
         "sandwich_version": "3.1.3",
+        "diagnostics": DIAG,
         "robustness": {
             "version": 1,
             "variants": [],
@@ -107,7 +109,7 @@ def fitted(monkeypatch: pytest.MonkeyPatch) -> list:
 
 
 def test_top_level_lazy_exports() -> None:
-    assert replicell.__version__ == "0.6.0"
+    assert replicell.__version__ == "0.7.0"
     assert replicell.Study is sdk.Study
     assert replicell.Signature is sdk.Signature
     assert replicell.AnalysisResult is sdk.AnalysisResult
@@ -446,11 +448,13 @@ def test_from_anndata_in_memory(
 ) -> None:
     seen: dict = {}
 
-    def fake(adata: object, **kw: object) -> tuple[str, str]:
+    def fake(adata: object, **kw: object) -> tuple[str, str, str]:
         seen["adata"], seen["kw"] = adata, kw
-        return _counts(), _donors()
+        ids = _counts().splitlines()[0].replace(",", "\t").split("\t")[1:]
+        cells = "donor\tcells\n" + "".join(f"{i}\t60\n" for i in ids)
+        return _counts(), _donors(), cells
 
-    monkeypatch.setattr(sdk, "_pseudobulk_texts", fake)
+    monkeypatch.setattr(sdk, "_pseudobulk_tables", fake)
     obj = object()
     s = sdk.Study.from_anndata(
         obj,
@@ -492,7 +496,7 @@ def test_from_anndata_path_and_bad_adapter(
 ) -> None:
     loaded = object()
     monkeypatch.setattr(sdk, "_read_h5ad", lambda p: loaded)
-    monkeypatch.setattr(sdk, "_pseudobulk_texts", lambda a, **k: (1, 2))
+    monkeypatch.setattr(sdk, "_pseudobulk_tables", lambda a, **k: (1, 2, 3))
     kw = dict(
         signature=sdk.Signature(SIG),
         title="T",
@@ -518,7 +522,7 @@ def test_read_h5ad_missing(tmp_path: Path) -> None:
 def test_pseudobulk_bridge_without_adapter(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(sys.modules, "replicell.anndata_input", None)
     with pytest.raises(RuntimeError, match="anndata"):
-        sdk._pseudobulk_texts(object())
+        sdk._pseudobulk_tables(object())
 
 
 def test_from_yaml_delegates(monkeypatch: pytest.MonkeyPatch, study: sdk.Study) -> None:

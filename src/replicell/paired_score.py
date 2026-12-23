@@ -28,6 +28,7 @@ from typing import TYPE_CHECKING, Any
 
 from replicell.runtime import stats_dir
 from replicell.workbench import engine, inputs
+from replicell.workbench.diagnostics import parse_diagnostics
 
 if TYPE_CHECKING:
     from replicell.sdk import Study
@@ -35,7 +36,7 @@ if TYPE_CHECKING:
 __all__ = ["PAIRED_METHOD_VERSION", "fit_pairs", "pair_audit"]
 
 PAIRED_METHOD_VERSION = (
-    "replicell-paired-0.6/score-tmm-joint-logcpm2/paired-t-sign-loo-1"
+    "replicell-paired-0.7/score-tmm-joint-logcpm2/paired-t-sign-loo-1/diagnostics-1"
 )
 MIN_PAIRS = 6
 MAX_PAIRS = 100
@@ -242,7 +243,7 @@ def fit_pairs(study: Study, *, rscript: Path) -> dict[str, Any]:
     dict
         Keys ``estimate, se, ci_low, ci_high, df, p_value, sign_p_value,
         loo_min, loo_max, loo_flips, n_pairs, verdict, r_version,
-        edger_version``.
+        edger_version, diagnostics``.
 
     Raises
     ------
@@ -263,6 +264,7 @@ def fit_pairs(study: Study, *, rscript: Path) -> dict[str, Any]:
         indir.mkdir(mode=0o700)
         pairs_tsv = root / "pairs.tsv"
         output = root / "paired.tsv"
+        diag = root / "diagnostics.tsv"
         try:
             prepared.write(indir)
             dons = [f"D{i + 1:03d}" for i in range(len(pairs))]  # Prepared.write
@@ -281,6 +283,7 @@ def fit_pairs(study: Study, *, rscript: Path) -> dict[str, Any]:
                     str(indir),
                     str(pairs_tsv),
                     str(output),
+                    str(diag),
                 ],
                 env=engine._env(),
                 cwd=root,
@@ -297,4 +300,12 @@ def fit_pairs(study: Study, *, rscript: Path) -> dict[str, Any]:
         if proc.returncode != 0:
             raise RuntimeError(_FIT_ERROR)
         text = engine._read(output)
-    return _parse(text, audit["n_pairs"], str(audit["expected"]))
+        diag_text = engine._read(diag)
+    out = _parse(text, audit["n_pairs"], str(audit["expected"]))
+    try:
+        out["diagnostics"] = parse_diagnostics(
+            diag_text, audit["expected"], cells=prepared.has_cells
+        )
+    except ValueError:
+        raise RuntimeError(_FIT_ERROR) from None
+    return out

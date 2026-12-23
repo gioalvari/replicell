@@ -19,6 +19,8 @@ import shutil
 from pathlib import Path
 from typing import Any
 
+from replicell.workbench.diagnostics import CSV_FIELDS, flat_fields
+
 DIR_MODE = 0o700
 FILE_MODE = 0o600
 ESTIMATE_FIELDS = (
@@ -45,6 +47,7 @@ ROW_FIELDS = (
     "n_down",
     "signature_total",
     *ESTIMATE_FIELDS,
+    *CSV_FIELDS,
 )
 LOO_FIELDS = ("omitted", "estimate", "ci_low", "ci_high", "tau2")
 CAVEAT = (
@@ -272,7 +275,11 @@ def _fit(
         raise MultiStudyError("studies ran under different runtime versions")
 
     rows = [
-        {**row, **{k: fit.get(k) for k in ESTIMATE_FIELDS}}
+        {
+            **row,
+            **{k: fit.get(k) for k in ESTIMATE_FIELDS},
+            "diagnostics": fit.get("diagnostics"),
+        }
         for row, fit in zip(rows_in, fits, strict=True)
     ]
     from replicell import meta
@@ -313,7 +320,13 @@ def export_texts(result: dict[str, Any]) -> dict[str, str]:
     return {
         "summary.json": json.dumps(result, indent=2, sort_keys=True, default=str)
         + "\n",
-        "estimates.csv": _csv(ROW_FIELDS, list(result.get("studies") or [])),
+        "estimates.csv": _csv(
+            ROW_FIELDS,
+            [
+                {**s, **flat_fields(s.get("diagnostics"))}
+                for s in result.get("studies") or []
+            ],
+        ),
         "leave-one-out.csv": _csv(LOO_FIELDS, list(result.get("leave_one_out") or [])),
         "report.html": html_text,
         "forest.svg": svg_text,

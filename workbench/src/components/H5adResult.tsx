@@ -4,6 +4,7 @@ import { mimeFor, type CohortEstimate, type H5adAudit, type H5adRun, type Mode, 
 import type { Expected, Verdict } from "../types";
 import { EffectPlot } from "./EffectPlot";
 import { VerdictBadge } from "./ResultView";
+import { BadgeRow, CohortDiagnostics, DiagnosticsPanel, SpecificityWarning } from "./Diagnostics";
 
 const KIND_LABEL: Record<Mode, string> = { single: "One study", multi: "Several cohorts", paired: "Paired, one study" };
 
@@ -142,7 +143,8 @@ export function H5adResultView({ run, title, expected }: { run: H5adRun; title: 
       <header className="result__head">
         <p className="tag">{KIND_LABEL[run.kind]} · not saved to history</p>
         <h2 id="h5ad-result-title" className="result__title">{title}</h2>
-        <span data-testid="h5ad-verdict" data-verdict={call}><VerdictBadge verdict={call} /></span>
+        <BadgeRow verdictBadge={<span data-testid="h5ad-verdict" data-verdict={call}><VerdictBadge verdict={call} /></span>} diag={run.diagnostics} />
+        {run.diagnostics && <SpecificityWarning spec={run.diagnostics.specificity} verdict={call} />}
         {run.kind === "multi" && (
           <p className="result__sentence" data-testid="h5ad-combined">
             {run.pooled
@@ -218,6 +220,11 @@ export function H5adResultView({ run, title, expected }: { run: H5adRun; title: 
           </div>
         </section>
       )}
+
+      {run.kind !== "multi" && run.diagnostics && (
+        <DiagnosticsPanel diag={run.diagnostics} estimate={inf?.estimate ?? null} expected={expected} paired={run.kind === "paired"} />
+      )}
+      {run.kind === "multi" && run.studies.length > 0 && <CohortDiagnostics studies={run.studies} expected={expected} />}
 
       <section className="provenance" aria-labelledby="h5ad-files">
         <h3 id="h5ad-files">Downloads</h3>

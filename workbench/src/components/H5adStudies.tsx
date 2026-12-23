@@ -319,7 +319,7 @@ export function H5adStudies({ status, project, projectLabel, onActivity }: Props
                 aria-describedby={`${ids.cell}-h`} data-testid="h5ad-cell-type" />
               <span id={`${ids.cell}-h`} className="hint">{(showErrors || cellType) && cellErr ? cellErr : "Exact value of the cell-type key in every file. Case-sensitive."}</span>
             </div>
-            <fieldset className="field" disabled={busy}>
+            <fieldset className="field field--plain" disabled={busy}>
               <legend>{paired ? "Expected sign of condition − reference" : "Expected sign of case − control"}</legend>
               <div className="seg" data-testid="h5ad-expected">
                 {(["positive", "negative"] as const).map((v) => (
@@ -351,7 +351,7 @@ export function H5adStudies({ status, project, projectLabel, onActivity }: Props
           </div>
 
           {/* Cohorts */}
-          <h4 className="subhead">{mode === "multi" ? `Cohorts (${cohorts.length})` : "Study file"}</h4>
+          {mode === "multi" ? <h4 className="subhead">Cohorts ({cohorts.length})</h4> : <div className="subhead subhead--rule" aria-hidden="true" />}
           {catOk ? (
             <>
               <ul className="cohorts" data-testid="h5ad-cohorts">

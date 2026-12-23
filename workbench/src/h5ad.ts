@@ -1,6 +1,7 @@
 // H5AD studies (docs/h5ad-contract.md, v0.6). Responses are untrusted and
 // checked at runtime before use. The browser never sends or sees file paths.
 import { ApiError, postJson } from "./api";
+import { parseDiagnostics, type Diagnostics } from "./diagnostics";
 import type { Expected, Verdict } from "./types";
 
 export type Mode = "single" | "multi" | "paired";
@@ -56,6 +57,8 @@ export interface CohortEstimate {
   estimate: number;
   ci_low: number;
   ci_high: number;
+  /** Present only for multi-cohort runs. */
+  diagnostics: Diagnostics | null;
 }
 export interface Pooled {
   estimate: number;
@@ -76,6 +79,8 @@ export interface H5adRun {
   pooled: Pooled | null;
   inference: Inference | null;
   paired: PairedExtra | null;
+  /** Single and paired runs. */
+  diagnostics: Diagnostics | null;
   files: { name: string; text: string }[];
 }
 
@@ -128,9 +133,16 @@ function checkRun(x: unknown): H5adRun {
   if (!rec(x) || !isKind(x.kind) || !isSha(x.protocol_sha256) || !rec(x.result) || !rec(x.files)) throw shapeError();
   const r = x.result;
   const rawStudies = Array.isArray(r.studies) ? r.studies : [];
-  const studies = rawStudies.filter((s): s is CohortEstimate =>
-    rec(s) && isStr(s.label) && isInt(s.n_case) && isInt(s.n_control) && isNum(s.estimate) && isNum(s.ci_low) && isNum(s.ci_high));
-  if (studies.length !== rawStudies.length) throw shapeError();
+  const studies: CohortEstimate[] = [];
+  for (const s of rawStudies) {
+    if (!(rec(s) && isStr(s.label) && isInt(s.n_case) && isInt(s.n_control) && isNum(s.estimate) && isNum(s.ci_low) && isNum(s.ci_high))) throw shapeError();
+    let diagnostics: Diagnostics | null = null;
+    if (x.kind === "multi") {
+      diagnostics = parseDiagnostics(s.diagnostics);
+      if (!diagnostics) throw shapeError();
+    }
+    studies.push({ label: s.label, n_case: s.n_case, n_control: s.n_control, estimate: s.estimate, ci_low: s.ci_low, ci_high: s.ci_high, diagnostics });
+  }
 
   let pooled: Pooled | null = null;
   if (x.kind === "multi" && r.pooled != null) {
@@ -147,6 +159,11 @@ function checkRun(x: unknown): H5adRun {
       !isNum(r.p_value) || r.p_value < 0 || r.p_value > 1 || !isVerdict(r.verdict)) throw shapeError();
     inference = { estimate: r.estimate, se: r.se, ci_low: r.ci_low, ci_high: r.ci_high, df: r.df, p_value: r.p_value, verdict: r.verdict };
   }
+  let diagnostics: Diagnostics | null = null;
+  if (x.kind !== "multi") {
+    diagnostics = parseDiagnostics(r.diagnostics);
+    if (!diagnostics) throw shapeError();
+  }
   let paired: PairedExtra | null = null;
   if (x.kind === "paired") {
     if (!isInt(r.n_pairs) || !isNum(r.sign_p_value) || !isNum(r.loo_min) || !isNum(r.loo_max) || !isInt(r.loo_flips)) throw shapeError();
@@ -161,7 +178,7 @@ function checkRun(x: unknown): H5adRun {
     files.push({ name, text });
   }
   files.sort((a, b) => a.name.localeCompare(b.name));
-  return { kind: x.kind, protocol_sha256: x.protocol_sha256, studies, pooled, inference, paired, files };
+  return { kind: x.kind, protocol_sha256: x.protocol_sha256, studies, pooled, inference, paired, diagnostics, files };
 }
 
 export function mimeFor(name: string): string | null {

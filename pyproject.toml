@@ -1,6 +1,6 @@
 [project]
 name = "replicell"
-version = "0.6.0"
+version = "0.7.0"
 description = "Audit and compare donor-level single-cell signatures across cohorts with a local research workbench."
 license = "Apache-2.0"
 license-files = ["LICENSE"]
@@ -45,6 +45,7 @@ exclude = ["__pycache__", "*.py[cod]"]
 "stats/paired_score.R" = "replicell/_stats/paired_score.R"
 "stats/R/score.R" = "replicell/_stats/R/score.R"
 "stats/R/workbench_robustness.R" = "replicell/_stats/R/workbench_robustness.R"
+"stats/R/workbench_diagnostics.R" = "replicell/_stats/R/workbench_diagnostics.R"
 
 [tool.hatch.build.targets.sdist]
 only-include = ["src", "stats", "workbench/dist", "LICENSE", "README.md", "pyproject.toml"]

@@ -184,7 +184,7 @@ def _numeric(values: Sequence[object]) -> np.ndarray:
     return arr
 
 
-def pseudobulk_texts(
+def pseudobulk_tables(
     adata: AnnData | str | Path,
     *,
     cell_type: str,
@@ -196,8 +196,8 @@ def pseudobulk_texts(
     layer: str,
     covariates: Sequence[str] = (),
     gene_key: str | None = None,
-) -> tuple[str, str]:
-    """Build counts and donors TSV texts for ``workbench.inputs.prepare``.
+) -> tuple[str, str, str]:
+    """Build counts, donors and cells TSV texts for ``workbench.inputs.prepare``.
 
     Parameters
     ----------
@@ -220,8 +220,9 @@ def pseudobulk_texts(
     Returns
     -------
     tuple of str
-        ``(counts_tsv, donors_tsv)``: integer SUM pseudobulk (genes in var
-        order, donors sorted) and donor table with ``case``/``control`` labels.
+        ``(counts_tsv, donors_tsv, cells_tsv)``: integer SUM pseudobulk (genes in var
+        order, donors sorted) and donor table with ``case``/``control`` labels,
+        cells per donor.
 
     Raises
     ------
@@ -307,4 +308,12 @@ def pseudobulk_texts(
     dl = ["\t".join(["donor", "group", *covariates])]
     for d, name in enumerate(ids):
         dl.append("\t".join([name, labels[d], *(repr(v) for v in cov_vals[d])]))
-    return "\n".join(lines) + "\n", "\n".join(dl) + "\n"
+    per_donor = np.bincount(donor_idx, minlength=len(ids)).tolist()
+    cl = ["donor\tcells", *(f"{d}\t{n}" for d, n in zip(ids, per_donor, strict=True))]
+    return "\n".join(lines) + "\n", "\n".join(dl) + "\n", "\n".join(cl) + "\n"
+
+
+def pseudobulk_texts(adata: object, **kwargs: object) -> tuple[str, str]:
+    """Return only the counts and donors texts of :func:`pseudobulk_tables`."""
+    counts, donors, _ = pseudobulk_tables(adata, **kwargs)  # type: ignore[arg-type]
+    return counts, donors

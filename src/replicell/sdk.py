@@ -26,6 +26,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from replicell.workbench.diagnostics import CSV_FIELDS, flat_fields
+
 __all__ = ["AnalysisResult", "Signature", "Study"]
 
 MAX_FILE_BYTES = 32 * 1024 * 1024  # mirrors workbench.inputs.MAX_TEXT_BYTES
@@ -55,6 +57,7 @@ SUMMARY_FIELDS = (
     "sandwich_version",
     "protocol_sha256",
     "created_utc",
+    *CSV_FIELDS,
 )
 PathLike = str | os.PathLike[str]
 
@@ -77,15 +80,15 @@ def _read_text(path: object, what: str) -> str:
         raise ValueError(f"{what}: file could not be read") from None
 
 
-def _pseudobulk_texts(adata: Any, **kwargs: Any) -> tuple[str, str]:  # noqa: ANN401
+def _pseudobulk_tables(adata: Any, **kwargs: Any) -> tuple[str, str, str]:  # noqa: ANN401
     """Lazy bridge to the optional AnnData adapter."""
     try:
-        from replicell.anndata_input import pseudobulk_texts
+        from replicell.anndata_input import pseudobulk_tables
     except ImportError:
         raise RuntimeError(
             "AnnData support is unavailable; install replicell[anndata]"
         ) from None
-    return pseudobulk_texts(adata, **kwargs)
+    return pseudobulk_tables(adata, **kwargs)
 
 
 def _read_h5ad(path: PathLike) -> Any:  # noqa: ANN401
@@ -244,6 +247,7 @@ class Study:
     _counts: str = field(repr=False)
     _donors: str = field(repr=False)
     _signature: str = field(repr=False)
+    _cells: str | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         """Type-check fields (content is validated by ``audit``)."""
@@ -255,6 +259,8 @@ class Study:
         for name in ("_counts", "_donors", "_signature"):
             if not isinstance(getattr(self, name), str):
                 raise ValueError("study inputs must be text")
+        if self._cells is not None and not isinstance(self._cells, str):
+            raise ValueError("study inputs must be text")
 
     # ---------------------------------------------------------- constructors
     @classmethod
@@ -315,7 +321,7 @@ class Study:
             adata = _read_h5ad(adata)
         if isinstance(covariates, str):
             raise ValueError("covariates: expected a sequence of names")
-        counts, donors = _pseudobulk_texts(
+        counts, donors, cells = _pseudobulk_tables(
             adata,
             cell_type=cell_type,
             donor=donor,
@@ -327,7 +333,7 @@ class Study:
             covariates=tuple(covariates),
             gene_key=gene_key,
         )
-        if not isinstance(counts, str) or not isinstance(donors, str):
+        if not all(isinstance(t, str) for t in (counts, donors, cells)):
             raise RuntimeError("AnnData adapter returned an invalid result")
         return cls(
             title=title,
@@ -336,6 +342,7 @@ class Study:
             _counts=counts,
             _donors=donors,
             _signature=sig,
+            _cells=cells,
         )
 
     @classmethod
@@ -353,7 +360,9 @@ class Study:
 
     # ---------------------------------------------------------- operations
     def _payload(self) -> dict[str, object]:
+        cells = {} if self._cells is None else {"cells": self._cells}
         return {
+            **cells,
             "counts": self._counts,
             "donors": self._donors,
             "signature": self._signature,
@@ -427,7 +436,7 @@ class Study:
 
         from replicell.workbench import engine
         from replicell.workbench.history import (
-            RECORD_KEYS_V3,
+            RECORD_KEYS_V7,
             History,
             valid_new_fit,
             valid_record,
@@ -449,7 +458,7 @@ class Study:
                 raise RuntimeError("run could not be saved") from None
         else:
             record = {"id": uuid.uuid4().hex, "created_utc": created, **audit, **fit}
-            if set(record) != RECORD_KEYS_V3 or not valid_record(record):
+            if set(record) != RECORD_KEYS_V7 or not valid_record(record):
                 raise RuntimeError("run record failed validation")
         return AnalysisResult(record)
 
@@ -511,6 +520,7 @@ class AnalysisResult:
             raise ValueError("output: directory could not be created") from None
         public = {k: v for k, v in self._record.items() if k != "id"}
         row = dict(public)
+        row |= flat_fields(public.get("diagnostics"))
         row["n_missing_genes"] = len(public["missing_genes"])
         buf = io.StringIO()
         writer = csv.writer(buf, lineterminator="\n")

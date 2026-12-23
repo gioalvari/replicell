@@ -1,6 +1,6 @@
 {
   "name": "replicell-workbench",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "description": "Replicell local research workbench (v0.2). Research use only.",

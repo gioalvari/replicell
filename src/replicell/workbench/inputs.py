@@ -28,7 +28,9 @@ import numpy as np
 
 __all__ = ["METHOD_VERSION", "Prepared", "prepare"]
 
-METHOD_VERSION = "replicell-workbench-0.3/score-tmm-logcpm2-ols-hc3/robustness-1"
+METHOD_VERSION = (
+    "replicell-workbench-0.7/score-tmm-logcpm2-ols-hc3/robustness-1/diagnostics-1"
+)
 
 MAX_TEXT_BYTES = 32 * 1024 * 1024
 MAX_DONORS = 200
@@ -261,9 +263,15 @@ class Prepared:
     _groups: tuple[str, ...] = field(repr=False)
     _covariates: np.ndarray = field(repr=False)
     _signature: tuple[tuple[int, str], ...] = field(repr=False)
+    _cells: tuple[int, ...] | None = field(default=None, repr=False)
+
+    @property
+    def has_cells(self) -> bool:
+        """Whether cells per donor are known (AnnData input only)."""
+        return self._cells is not None
 
     def write(self, directory: Path) -> None:
-        """Write ``counts.tsv``, ``donors.tsv`` and ``signature.tsv``.
+        """Write ``counts.tsv``, ``donors.tsv``, ``signature.tsv``, known ``cells.tsv``.
 
         Parameters
         ----------
@@ -272,7 +280,7 @@ class Prepared:
             exclusively with mode 0600; existing files are never overwritten.
         """
         directory = Path(directory)
-        names = ("counts.tsv", "donors.tsv", "signature.tsv")
+        names = ("counts.tsv", "donors.tsv", "signature.tsv", "cells.tsv")
         if directory.exists():
             if not directory.is_dir():
                 _fail("output path is not a directory")
@@ -293,17 +301,35 @@ class Prepared:
             covs = [repr(float(v)) for v in self._covariates[i]]
             dl.append("\t".join([dons[i], self._groups[i], *covs]))
         sl = ["gene\tdirection"] + [f"G{g + 1:06d}\t{d}" for g, d in self._signature]
-        for name, rows in zip(names, (lines, dl, sl), strict=True):
+        tables = [lines, dl, sl]
+        if self._cells is not None:
+            tables.append(
+                ["donor\tcells"]
+                + [f"{d}\t{n}" for d, n in zip(dons, self._cells, strict=True)]
+            )
+        for name, rows in zip(names, tables, strict=False):
             fd = os.open(directory / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
             with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write("\n".join(rows) + "\n")
+
+
+def _parse_cells(text: str, donors: list[str]) -> tuple[int, ...]:
+    """Parse cells per donor and return them in counts-column order."""
+    header, body = _table(text, "cells", MAX_DONORS)
+    ids = [r[0] for r in body]
+    if header != ["donor", "cells"] or sorted(ids) != sorted(donors):
+        _fail("cells: must list every donor once")
+    if not all(re.fullmatch(r"[1-9][0-9]{0,11}", r[1]) for r in body):
+        _fail("cells: values must be positive integers")
+    by_id = {r[0]: int(r[1]) for r in body}
+    return tuple(by_id[d] for d in donors)
 
 
 def _digest(texts: dict[str, str], labels: dict[str, str]) -> str:
     body = {
         "method_version": METHOD_VERSION,
         "inputs_sha256": {
-            k: hashlib.sha256(texts[k].encode("utf-8")).hexdigest() for k in TEXT_KEYS
+            k: hashlib.sha256(texts[k].encode("utf-8")).hexdigest() for k in texts
         },
         "labels": labels,
     }
@@ -319,7 +345,8 @@ def prepare(payload: dict[str, object]) -> Prepared:
     payload : dict
         ``counts``, ``donors``, ``signature`` (file texts), ``title``,
         ``cell_type``, ``expected``; ``confirmed`` and ``protocol_sha256`` are
-        tolerated (run requests) and do not affect the digest.
+        tolerated (run requests) and do not affect the digest. Optional
+        ``cells`` (donor, cells) is used for balance diagnostics only.
 
     Returns
     -------
@@ -333,10 +360,12 @@ def prepare(payload: dict[str, object]) -> Prepared:
     """
     if not isinstance(payload, dict):
         _fail("payload must be an object")
-    allowed = set(TEXT_KEYS) | set(LABEL_KEYS) | set(RUN_KEYS)
+    allowed = set(TEXT_KEYS) | set(LABEL_KEYS) | set(RUN_KEYS) | {"cells"}
     if set(payload) - allowed:
         _fail("payload contains unknown fields")
     texts = {k: _text(payload, k) for k in TEXT_KEYS}
+    if payload.get("cells") is not None:
+        texts["cells"] = _text(payload, "cells")
     title = _label(payload, "title", TITLE_MAX)
     cell_type = _label(payload, "cell_type", CELL_TYPE_MAX)
     expected = payload.get("expected")
@@ -347,6 +376,7 @@ def prepare(payload: dict[str, object]) -> Prepared:
     genes, cdonors, mat = _parse_counts(texts["counts"])
     ddonors, groups, covs, x = _parse_donors(texts["donors"])
     sig = _parse_signature(texts["signature"])
+    cells = _parse_cells(texts["cells"], cdonors) if "cells" in texts else None
 
     if len(ddonors) != len(cdonors) or set(ddonors) != set(cdonors):
         _fail("donors and counts columns must contain exactly the same donor IDs")
@@ -423,4 +453,4 @@ def prepare(payload: dict[str, object]) -> Prepared:
         "warnings": warnings,
         "protocol_sha256": _digest(texts, labels),
     }
-    return Prepared(audit, mat, groups_c, x_c, tuple(mapped))
+    return Prepared(audit, mat, groups_c, x_c, tuple(mapped), cells)

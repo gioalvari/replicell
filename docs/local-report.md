@@ -18,7 +18,7 @@ makes no network requests.
   prediabetic donors excluded. It does not accept uploaded data and is not a
   general model or tool.
 - It is a personal, non-commercial project. Some inputs are restricted (see
-  [Restricted reproducibility](../README.md#restricted-reproducibility)). The
+  [Restricted reproducibility](t2d-case-study.md#restricted-reproducibility)). The
   report contains aggregate results only, with no donor-level data.
   Leave-one-out fits appear only as a pooled range. Do not publish or
   redistribute the report.
@@ -78,7 +78,7 @@ decomposition-v1/SHA256SUMS
 ```
 
 These come from `replicell prepare`, `primary` and `robustness` (see the
-README), and from the Figure 2A workflow in [figure-2a.md](figure-2a.md).
+[case study](t2d-case-study.md)), and from the Figure 2A workflow in [figure-2a.md](figure-2a.md).
 `decomposition-v1/` comes from `stats/decompose.R`. The script header
 documents the stages and the sources. Run it from the repository root with an
 R environment that has edgeR 4.10.7. Its destination must be a new directory:

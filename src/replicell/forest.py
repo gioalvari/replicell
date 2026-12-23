@@ -14,6 +14,8 @@ import re
 from html import escape
 from typing import Any
 
+from replicell.workbench.diagnostics import valid_diagnostics
+
 __all__ = ["render_forest"]
 
 _LABEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$")
@@ -105,6 +107,10 @@ def _study(raw: object, i: int) -> dict[str, Any]:
     if p is not None and not 0 <= p <= 1:
         raise ValueError(f"studies[{i}].p_value must lie in [0, 1]")
     s["p_value"] = p
+    diag = raw.get("diagnostics")
+    if diag is not None and not valid_diagnostics(diag):
+        raise ValueError(f"studies[{i}].diagnostics is invalid")
+    s["diagnostics"] = diag
     s["warnings"] = _str_list(raw.get("warnings"), f"studies[{i}].warnings")
     _interval(s["ci_low"], s["estimate"], s["ci_high"], f"studies[{i}]")
     return s
@@ -638,6 +644,58 @@ def _loo(v: dict[str, Any]) -> str:
     )
 
 
+_CALLS = {
+    "specific": "beyond random sets",
+    "not_specific": "not beyond random sets",
+    "unavailable": "not available",
+}
+
+
+def _balance_cell(b: dict[str, Any] | None) -> str:
+    if b is None:
+        return '<td class="n">not known</td>'
+    low = f", {b['low_donors']} below 50 cells" if b["low_donors"] else ""
+    text = f"{b['ratio']:.2f}{low}"
+    if b["flag"]:
+        return f'<td class="n"><span class="partial">{_e(text)} (flagged)</span></td>'
+    return f'<td class="n">{_e(text)}</td>'
+
+
+def _diagnostics(v: dict[str, Any]) -> str:
+    studies = [s for s in v["studies"] if s["diagnostics"] is not None]
+    if not studies:
+        return ""
+    rows = []
+    for s in studies:
+        sp, bal = s["diagnostics"]["specificity"], s["diagnostics"]["balance"]
+        ok = sp["status"] == "ok"
+        cls = "" if sp["call"] == "specific" else ' class="partial"'
+        rng = _ci(sp["null_low"], sp["null_high"]) if ok else "\u2014"
+        rate = f"{sp['null_supported_rate'] * 100:.0f}%" if ok else "\u2014"
+        rows.append(
+            f'<tr><th scope="row">{_e(s["label"])}</th>'
+            f"<td><span{cls}>{_e(_CALLS[sp['call']])}</span></td>"
+            f'<td class="n">{_e(_p(sp["p_value"]) if ok else "\u2014")}</td>'
+            f'<td class="n">{_e(rng)}</td><td class="n">{_e(rate)}</td>'
+            f"{_balance_cell(bal['cells'])}{_balance_cell(bal['depth'])}</tr>"
+        )
+    return (
+        "<h2>Random gene sets and donor balance</h2>"
+        "<p>Each signature is compared with random gene sets of similar expression. "
+        "This resamples genes, not people, so it is a descriptive check. Large "
+        "case/control differences in cells or sequencing depth can affect an "
+        "estimate. None of this changes the estimates above.</p>"
+        '<div class="tbl"><table><caption>Ratios are case median / control median '
+        "per donor; flagged at 1.5-fold or more, or when a donor has fewer than 50 "
+        'cells.</caption><thead><tr><th scope="col">Study</th>'
+        '<th scope="col">Signature is</th><th scope="col">Random-set p</th>'
+        '<th scope="col">Random sets, middle 95%</th>'
+        '<th scope="col">Random sets supported</th>'
+        '<th scope="col">Cells ratio</th><th scope="col">Depth ratio</th>'
+        "</tr></thead><tbody>" + "".join(rows) + "</tbody></table></div>"
+    )
+
+
 def _notes(v: dict[str, Any]) -> str:
     notes = _dedup(v["notes"])
     warn_src: dict[str, list[str]] = {}
@@ -705,7 +763,7 @@ def _html(v: dict[str, Any], figure_svg: str) -> str:
         f"<figure>{figure_svg}<figcaption>{_e(cap)}</figcaption></figure>"
         f"<h2>Summary</h2>{_summary(v)}"
         f"<h2>Studies</h2>{_study_table(v)}"
-        f"{_loo(v)}{_notes(v)}"
+        f"{_diagnostics(v)}{_loo(v)}{_notes(v)}"
         "<footer>Protocol SHA-256: "
         f'<code class="sha">{_e(v["sha"])}</code><br>'
         "Aggregate study-level results only; no donor or patient identifiers."

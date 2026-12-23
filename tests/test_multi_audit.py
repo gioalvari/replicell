@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -106,7 +107,7 @@ def test_clean_snapshot(tmp_path: Path, pair: list) -> None:
         "warnings",
     }
     assert row["signature_total"] == 6 and row["warnings"]  # partial set warns
-    text = json.dumps(agg)
+    text = re.sub(r"[0-9a-f]{64}", "", json.dumps(agg))  # hashes may contain "a0"
     assert "a0" not in text and "absent" not in text and str(tmp_path) not in text
     assert len(agg["protocol_sha256"]) == 64
 

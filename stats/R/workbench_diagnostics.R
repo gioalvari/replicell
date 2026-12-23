@@ -1,0 +1,117 @@
+# v0.7 diagnostics (docs/diagnostics-contract.md): matched random gene sets and
+# cell/depth balance. Never changes the primary fit. Requires wb_read(),
+# wb_fail(), wb_core() and wb_try_fit(), and signature_logcpm().
+#
+# Random sets: the score depends on the signature only after TMM/log-CPM, so
+# one log-CPM matrix serves every set. HC3 for many responses with a common
+# design (White/MacKinnon form, ?sandwich::vcovHC): with a = case row of
+# (X'X)^-1 X', est = a'y and var = sum(a^2 e^2 / (1 - h)^2). Tests check it
+# against the lm/vcovHC primary fit.
+
+WB_NULL_SETS <- 2000L
+WB_NULL_BINS <- 20L
+WB_NULL_BIN_GENES <- 50L
+WB_NULL_SEED <- 20261223L
+WB_LOW_CELLS <- 50
+
+# Row indices of matched sets: list(up = genes x sets, down = genes x sets),
+# or NULL when a bin cannot supply twice the genes it needs.
+wb_null_sets <- function(level, up, down, n_sets) {
+  g <- length(level)
+  bins <- max(1L, min(WB_NULL_BINS, g %/% WB_NULL_BIN_GENES))
+  bin <- ceiling(rank(level, ties.method = "first") * bins / g)
+  pool <- split(setdiff(seq_len(g), c(up, down)),
+                factor(bin[setdiff(seq_len(g), c(up, down))], levels = seq_len(bins)))
+  nu <- tabulate(bin[up], bins)
+  nd <- tabulate(bin[down], bins)
+  if (any(lengths(pool) < 2L * (nu + nd))) return(NULL)
+  used <- which(nu + nd > 0L)
+  set.seed(WB_NULL_SEED, kind = "Mersenne-Twister",
+           normal.kind = "Inversion", sample.kind = "Rejection")
+  iu <- matrix(0L, length(up), n_sets)
+  id <- matrix(0L, length(down), n_sets)
+  for (s in seq_len(n_sets)) {
+    pu <- 0L; pd <- 0L
+    for (b in used) {
+      x <- pool[[b]][sample.int(length(pool[[b]]), nu[b] + nd[b])]
+      if (nu[b]) { iu[pu + seq_len(nu[b]), s] <- x[seq_len(nu[b])]; pu <- pu + nu[b] }
+      if (nd[b]) { id[pd + seq_len(nd[b]), s] <- x[nu[b] + seq_len(nd[b])]; pd <- pd + nd[b] }
+    }
+  }
+  list(up = iu, down = id)
+}
+
+# Fit every column of Y: list(estimate, se).
+wb_fit_many <- function(Y, X) {
+  qrx <- qr(X)
+  if (qrx$rank < ncol(X)) wb_fail("rank-deficient design")
+  Q <- qr.Q(qrx)
+  h <- rowSums(Q^2)
+  a <- drop(t(backsolve(qr.R(qrx), t(Q)))[, match("case", colnames(X)[qrx$pivot])])
+  E <- Y - Q %*% crossprod(Q, Y)
+  list(estimate = drop(crossprod(Y, a)),
+       se = sqrt(drop(crossprod(E^2, (a / (1 - h))^2))))
+}
+
+# fit_many: function(score matrix samples x sets) -> list(estimate, se).
+wb_specificity <- function(d, fit_many, df, primary) {
+  out <- list(status = "unavailable", n_sets = WB_NULL_SETS, ge = NA, le = NA,
+              mean = NA, low = NA, high = NA, pos = NA, neg = NA)
+  lc <- signature_logcpm(d$counts)
+  iu <- match(d$up, rownames(lc)); id <- match(d$down, rownames(lc))
+  score <- function(u, v) colMeans(lc[u, , drop = FALSE]) - colMeans(lc[v, , drop = FALSE])
+  own <- fit_many(cbind(score(iu, id)))
+  if (abs(own$estimate - primary$estimate) > 1e-8 * max(1, abs(primary$estimate)) ||
+      abs(own$se - primary$se) > 1e-8 * max(1, primary$se))
+    wb_fail("diagnostic fit disagrees with the primary fit")
+  sets <- wb_null_sets(rowMeans(lc), iu, id, WB_NULL_SETS)
+  if (is.null(sets)) return(out)
+  Y <- vapply(seq_len(WB_NULL_SETS), function(s) score(sets$up[, s], sets$down[, s]),
+              numeric(ncol(lc)))
+  f <- fit_many(Y)
+  if (any(!is.finite(f$estimate)) || any(!is.finite(f$se)) || any(f$se <= 0)) return(out)
+  t0 <- primary$estimate / primary$se
+  tt <- f$estimate / f$se
+  q <- stats::qt(0.975, df)
+  ci <- unname(stats::quantile(f$estimate, c(0.025, 0.975)))
+  list(status = "ok", n_sets = WB_NULL_SETS, ge = sum(tt >= t0), le = sum(tt <= t0),
+       mean = mean(f$estimate), low = ci[1], high = ci[2],
+       pos = sum(tt > q), neg = sum(tt < -q))
+}
+
+wb_cells <- function(dir, donors) {
+  p <- file.path(dir, "cells.tsv")
+  if (!file.exists(p)) return(NULL)
+  x <- wb_read(p, "cells")
+  if (!identical(names(x), c("donor", "cells")) || !identical(x$donor, donors) ||
+      any(!grepl("^[1-9][0-9]{0,11}$", x$cells)))
+    wb_fail("cells table invalid")
+  as.numeric(x$cells)
+}
+
+# X = NULL for paired designs (no adjusted refit).
+wb_balance <- function(v, case, score, X) {
+  f <- NULL
+  if (!is.null(X)) {
+    z <- log(v)
+    f <- wb_try_fit(score, cbind(X, extra = z - mean(z)))
+  }
+  list(case = stats::median(v[case == 1]), control = stats::median(v[case == 0]),
+       low = sum(v < WB_LOW_CELLS),
+       status = if (is.null(X)) "not_applicable" else if (is.null(f)) "unavailable" else "ok",
+       estimate = if (is.null(f)) NA else f$estimate,
+       ci_low = if (is.null(f)) NA else f$ci_low,
+       ci_high = if (is.null(f)) NA else f$ci_high)
+}
+
+wb_diagnostics_lines <- function(d, dir, fit_many, df, primary, X) {
+  sp <- wb_specificity(d, fit_many, df, primary)
+  score <- unname(signature_score(d$counts, d$up, d$down))
+  cells <- wb_cells(dir, colnames(d$counts))
+  parts <- list(specificity = sp,
+                depth = wb_balance(unname(colSums(d$counts)), d$case, score, X))
+  if (!is.null(cells)) parts$cells <- wb_balance(cells, d$case, score, X)
+  fmt <- function(v) if (is.character(v)) v else if (is.na(v)) "NA" else sprintf("%.17g", v)
+  unlist(lapply(names(parts), function(p)
+    paste0(p, ".", names(parts[[p]]), "\t", vapply(parts[[p]], fmt, ""))))
+}

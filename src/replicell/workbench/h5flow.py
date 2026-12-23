@@ -17,6 +17,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from replicell.workbench.diagnostics import flat_fields
+
 __all__ = ["FlowError", "StaleLock", "execute"]
 
 DOMAIN = "replicell-h5ad-flow-v0.6"
@@ -79,7 +81,9 @@ PAIRED_NUMERIC = (
     "loo_max",
     "loo_flips",
 )
-PAIRED_FIT_KEYS = frozenset({*PAIRED_NUMERIC, "verdict", "r_version", "edger_version"})
+PAIRED_FIT_KEYS = frozenset(
+    {*PAIRED_NUMERIC, "verdict", "r_version", "edger_version", "diagnostics"}
+)
 
 
 class StaleLock(ValueError):  # noqa: N818 - name fixed by the API contract
@@ -508,11 +512,16 @@ def _run_paired(
         "r_version": str(fit["r_version"])[:40],
         "edger_version": str(fit["edger_version"])[:40],
         "warnings": list(audit["studies"][0]["warnings"]),
+        "diagnostics": fit["diagnostics"],
     }
+    diag = flat_fields(fit["diagnostics"])
     files = {
         "result.json": json.dumps(result, indent=2, sort_keys=True, allow_nan=False)
         + "\n",
-        "summary.csv": _csv(list(PAIRED_NUMERIC), numeric),
+        "summary.csv": _csv(
+            [*PAIRED_NUMERIC, *diag],
+            [*numeric, *("" if v is None else v for v in diag.values())],
+        ),
     }
     return result, files
 

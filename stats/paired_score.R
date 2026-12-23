@@ -1,6 +1,6 @@
 # Replicell v0.6 paired engine: within-donor signature-score differences.
 #
-# Usage: Rscript --vanilla stats/paired_score.R INPUT_DIR PAIRS_TSV OUTPUT_TSV
+# Usage: Rscript --vanilla stats/paired_score.R INPUT_DIR PAIRS_TSV OUTPUT_TSV DIAGNOSTICS_TSV
 #
 # INPUT_DIR is written by workbench.inputs.Prepared.write (counts.tsv, donors.tsv
 # with no covariates, signature.tsv; pseudonymous D### columns). PAIRS_TSV has
@@ -90,13 +90,26 @@ pr_fit <- function(d, p) {
              stringsAsFactors = FALSE)
 }
 
+# Mean paired difference and its SE for every column of a samples x sets matrix.
+pr_fit_many <- function(p) function(Y) {
+  D <- Y[p$case, , drop = FALSE] - Y[p$control, , drop = FALSE]
+  m <- colMeans(D)
+  list(estimate = m,
+       se = sqrt(colSums((D - rep(m, each = nrow(D)))^2) / (nrow(D) - 1) / nrow(D)))
+}
+
 pr_main <- function(args) {
-  if (length(args) != 3L) pr_fail("usage: paired_score.R INPUT_DIR PAIRS_TSV OUTPUT_TSV")
+  if (length(args) != 4L)
+    pr_fail("usage: paired_score.R INPUT_DIR PAIRS_TSV OUTPUT_TSV DIAGNOSTICS_TSV")
   if (!requireNamespace("edgeR", quietly = TRUE)) pr_fail("edgeR unavailable")
   wb_check_out(args[3])
+  wb_check_out(args[4])
   d <- wb_load(args[1])
   p <- pr_pairs(args[2], d)
-  wb_write(pr_fit(d, p), args[3])
+  res <- pr_fit(d, p)
+  wb_write_lines(wb_diagnostics_lines(d, args[1], pr_fit_many(p), res$df, res, NULL),
+                 args[4])
+  wb_write(res, args[3])
   invisible(NULL)
 }
 

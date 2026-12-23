@@ -11,6 +11,7 @@ import pytest
 
 from replicell import paired_score as ps
 from replicell.sdk import Study
+from replicell.workbench.diagnostics import valid_diagnostics
 
 N_GENES = 160
 UP = [f"g{i:03d}" for i in range(5)]
@@ -221,7 +222,11 @@ def test_fit_positive_and_shuffle_invariant() -> None:
     r2 = ps.fit_pairs(
         _study(smp, order=shuf, donors_order=ids[::-1]), rscript=Path(RSCRIPT)
     )
-    assert tuple(r1) == ps.RESULT_KEYS
+    assert tuple(r1) == (*ps.RESULT_KEYS, "diagnostics")
+    assert valid_diagnostics(r1["diagnostics"])
+    assert r1["diagnostics"]["balance"]["depth"]["adjusted"]["status"] == (
+        "not_applicable"
+    )
     assert r1["n_pairs"] == 10 and r1["df"] == 9
     assert r1["estimate"] > 0 and r1["verdict"] == "supported"
     assert r1["sign_p_value"] == pytest.approx(2 / 2**10)

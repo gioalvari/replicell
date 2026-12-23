@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from diag_fixture import DIAG
 
 from replicell.workbench import h5flow
 from replicell.workbench.h5flow import StaleLock, execute
@@ -94,6 +95,7 @@ def mods(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
             "verdict": "supported",
             "r_version": "4.4",
             "edger_version": "4",
+            "diagnostics": DIAG,
         }
 
     ps.pair_audit = pair_audit  # type: ignore[attr-defined]

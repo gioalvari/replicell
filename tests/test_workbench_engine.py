@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from diag_fixture import DIAG, sidecar
 
 from replicell.workbench import engine
 
@@ -84,13 +85,15 @@ def scripts(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def _writer(tmp_path: Path, row: str, extra: str = "", side: str | None = SIDE) -> Path:
     content = f"{HEADER}\\n{row}\\n"
-    write_side = "" if side is None else f'printf "{side}" > "$5"\n'
+    diag = sidecar().replace("\t", "\\t").replace("\n", "\\n")
+    write_side = f'printf "{diag}" > "$6"\n'
+    write_side += "" if side is None else f'printf "{side}" > "$5"\n'
     return _script(
         tmp_path,
         f'[ "$1" = "--vanilla" ] || exit 9\n'
         f'[ -f "$3/counts.tsv" ] || exit 8\n'
         f'[ "$(dirname "$4")" = "$(dirname "$5")" ] || exit 6\n'
-        f'[ "$#" -eq 5 ] || exit 5\n{extra}'
+        f'[ "$#" -eq 6 ] || exit 5\n{extra}'
         f'printf "{content}" > "$4"\n{write_side}echo secret-donor >&2\n',
     )
 
@@ -123,6 +126,7 @@ def test_fit_success_and_cleanup(tmp_path: Path, scripts: Path) -> None:
         "sandwich_version": "3.1-0",
         "verdict": "supported",
         "robustness": ROBUST,
+        "diagnostics": DIAG,
     }
     assert prep.written is not None and not prep.written.exists()
 

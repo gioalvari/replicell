@@ -7,6 +7,7 @@ import stat
 from pathlib import Path
 
 import pytest
+from diag_fixture import DIAG
 from fastapi.testclient import TestClient
 
 from replicell.workbench import api
@@ -78,6 +79,7 @@ FIT = {
     "edger_version": "4.10.7",
     "sandwich_version": "3.1.3",
     "robustness": ROB,
+    "diagnostics": DIAG,
 }
 
 

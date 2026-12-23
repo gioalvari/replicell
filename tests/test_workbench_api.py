@@ -10,6 +10,7 @@ import types
 from pathlib import Path
 
 import pytest
+from diag_fixture import DIAG
 from fastapi.testclient import TestClient
 
 from replicell.workbench import __main__ as cli
@@ -83,7 +84,7 @@ ROB = {
         "power_large": 0.6,
     },
 }
-FIT = PRIMARY | {"robustness": ROB}
+FIT = PRIMARY | {"robustness": ROB, "diagnostics": DIAG}
 # Contract-valid but semantically wrong variants (rejected by the real validator).
 BAD_ROBUSTNESS = (
     ROB | {"variants": [ROB["variants"][0] | {"ci_low": 0.5}]},  # CI excludes est.

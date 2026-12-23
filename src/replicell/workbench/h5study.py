@@ -4,7 +4,7 @@ Only the requested elements are read from the HDF5 file (via ``h5py`` and
 ``anndata.io.read_elem``): the ``obs`` columns named in ``spec``, the gene
 names of the chosen matrix axis and that single matrix. Everything else (other
 layers, ``obsm``, ``uns``...) is never touched. The result is passed to the
-validated :func:`replicell.anndata_input.pseudobulk_texts` and only the
+validated :func:`replicell.anndata_input.pseudobulk_tables` and only the
 aggregated texts are kept.
 
 Limits (checked from HDF5 metadata BEFORE any data is read, which also bounds
@@ -27,7 +27,7 @@ from typing import IO, Any
 
 import numpy as np
 
-from replicell.anndata_input import pseudobulk_texts
+from replicell.anndata_input import pseudobulk_tables
 from replicell.sdk import Study
 from replicell.workbench.inputs import MAX_GENES
 
@@ -358,7 +358,7 @@ def build_study(
     var = pd.DataFrame({"_gene": genes}, index=[str(i) for i in range(n_genes)])
     adata = ad.AnnData(X=mat, obs=obs, var=var)
     del mat
-    counts, donor_tsv = pseudobulk_texts(
+    counts, donor_tsv, cells = pseudobulk_tables(
         adata,
         cell_type=cell_type,
         donor="_donor",
@@ -377,4 +377,5 @@ def build_study(
         _counts=counts,
         _donors=donor_tsv,
         _signature=signature,
+        _cells=cells,
     )

@@ -1,5 +1,6 @@
 // Wire types from docs/workbench-contract.md (v0.2). Responses are untrusted
 // and checked at runtime before use.
+import { optionalDiagnosticsOk } from "./diagnostics";
 
 export type Expected = "positive" | "negative";
 export type Verdict = "supported" | "opposite" | "inconclusive";
@@ -49,6 +50,8 @@ export interface Run extends Audit {
   sandwich_version: string;
   /** v0.3 optional; validated separately by checkRobustness (robustness.ts). */
   robustness?: unknown;
+  /** v0.7; absent only on older saved runs. Validated by parseDiagnostics. */
+  diagnostics?: unknown;
 }
 
 const isStr = (x: unknown): x is string => typeof x === "string";
@@ -78,6 +81,7 @@ export function isRun(x: unknown): x is Run {
     isNum(x.estimate) && isNum(x.se) && isNum(x.ci_low) && isNum(x.ci_high) &&
     isNum(x.p_value) && x.p_value >= 0 && x.p_value <= 1 &&
     (x.verdict === "supported" || x.verdict === "opposite" || x.verdict === "inconclusive") &&
-    isStr(x.r_version) && isStr(x.edger_version) && isStr(x.sandwich_version)
+    isStr(x.r_version) && isStr(x.edger_version) && isStr(x.sandwich_version) &&
+    optionalDiagnosticsOk(x.diagnostics)
   );
 }

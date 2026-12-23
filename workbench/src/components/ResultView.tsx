@@ -3,6 +3,8 @@ import { downloadText, fmt, fmtDate, fmtP, robustnessToCsv, runToCsv, runToJson,
 import { RobustnessPanel } from "./Robustness";
 import type { Run, Verdict } from "../types";
 import { EffectPlot } from "./EffectPlot";
+import { parseDiagnostics } from "../diagnostics";
+import { BadgeRow, DiagnosticsPanel, SpecificityWarning } from "./Diagnostics";
 
 const VERDICT: Record<Verdict, { label: string; tone: string }> = {
   supported: { label: "Supported direction", tone: "support" },
@@ -38,6 +40,7 @@ export function ResultView({ run, headingLevel = 2, projectLabel }: { run: Run; 
   const mapped = run.n_up + run.n_down;
   const partial = run.missing_genes.length > 0;
   const robCsv = robustnessToCsv(run);
+  const diag = run.diagnostics === undefined ? null : parseDiagnostics(run.diagnostics);
   const stem = `${safeFileStem(run.title)}-${run.id.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 16)}`;
 
   return (
@@ -45,8 +48,9 @@ export function ResultView({ run, headingLevel = 2, projectLabel }: { run: Run; 
       <header className="result__head">
         <p className="meta">{run.cell_type} · {fmtDate(run.created_utc)} · exploratory run{projectLabel ? <> · <span data-testid="result-project">{projectLabel}</span></> : null}</p>
         <H id={hid} className="result__title">{run.title}</H>
-        <VerdictBadge verdict={run.verdict} />
+        <BadgeRow verdictBadge={<VerdictBadge verdict={run.verdict} />} diag={diag} />
         <p className="result__sentence" data-testid="result-sentence">{sentence(run)}</p>
+        {diag && <SpecificityWarning spec={diag.specificity} verdict={run.verdict} />}
       </header>
 
       <EffectPlot
@@ -80,6 +84,8 @@ export function ResultView({ run, headingLevel = 2, projectLabel }: { run: Run; 
           </ul>
         </div>
       </div>
+
+      <DiagnosticsPanel diag={diag} estimate={run.estimate} expected={run.expected} />
 
       <RobustnessPanel run={run} />
 

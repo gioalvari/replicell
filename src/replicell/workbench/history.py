@@ -9,6 +9,8 @@ import re
 import uuid
 from pathlib import Path
 
+from replicell.workbench.diagnostics import valid_diagnostics
+
 AUDIT_KEYS = (
     "title",
     "cell_type",
@@ -39,6 +41,7 @@ FIT_KEYS = (
 )
 RECORD_KEYS = frozenset({"id", "created_utc", *AUDIT_KEYS, *FIT_KEYS})
 RECORD_KEYS_V3 = RECORD_KEYS | {"robustness"}  # v0.2 legacy records lack it
+RECORD_KEYS_V7 = RECORD_KEYS_V3 | {"diagnostics"}  # added in v0.7
 VERDICTS = ("supported", "opposite", "inconclusive")
 MAX_RUNS = 50
 _NAME = re.compile(r"^[0-9a-f]{32}\.json$")
@@ -124,20 +127,25 @@ def check_robustness(value: object, audit: Rec, estimate: object) -> bool:
 
 
 def valid_new_fit(f: object, audit: Rec) -> bool:
-    """Validate a new engine result: primary fields plus required robustness."""
-    if not isinstance(f, dict) or set(f) != {*FIT_KEYS, "robustness"}:
+    """Validate a new engine result: primary fields plus required sidecars."""
+    if not isinstance(f, dict) or set(f) != {*FIT_KEYS, "robustness", "diagnostics"}:
         return False
     primary = {k: f[k] for k in FIT_KEYS}
     return (
         valid_fit(primary)
         and primary["df"] == audit["df"]
         and check_robustness(f["robustness"], audit, f["estimate"])
+        and valid_diagnostics(f["diagnostics"])
     )
 
 
 def valid_record(r: object) -> bool:
-    """Return whether ``r`` is a v0.2 (legacy) or v0.3 stored run record."""
-    if not isinstance(r, dict) or set(r) not in (RECORD_KEYS, RECORD_KEYS_V3):
+    """Return whether ``r`` is a stored (v0.2, v0.3 or v0.7) run record."""
+    if not isinstance(r, dict) or set(r) not in (
+        RECORD_KEYS,
+        RECORD_KEYS_V3,
+        RECORD_KEYS_V7,
+    ):
         return False
     if not (isinstance(r["id"], str) and re.fullmatch(r"[0-9a-f]{32}", r["id"])):
         return False
@@ -146,6 +154,8 @@ def valid_record(r: object) -> bool:
     audit = {k: r[k] for k in AUDIT_KEYS}
     fit = {k: r[k] for k in FIT_KEYS}
     if not (valid_audit(audit) and valid_fit(fit) and audit["df"] == fit["df"]):
+        return False
+    if "diagnostics" in r and not valid_diagnostics(r["diagnostics"]):
         return False
     return "robustness" not in r or check_robustness(
         r["robustness"], audit, r["estimate"]
@@ -167,10 +177,10 @@ class History:
         self.dir.chmod(0o700)
 
     def save(self, audit: Rec, fit: Rec, created_utc: str) -> Rec:
-        """Validate and persist a new v0.3 record (robustness required)."""
+        """Validate and persist a new record (robustness and diagnostics required)."""
         run_id = uuid.uuid4().hex
         record: Rec = {"id": run_id, "created_utc": created_utc, **audit, **fit}
-        if set(record) != RECORD_KEYS_V3 or not valid_record(record):
+        if set(record) != RECORD_KEYS_V7 or not valid_record(record):
             raise ValueError("run record failed validation")
         fd = os.open(
             self.dir / f"{run_id}.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
