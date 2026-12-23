@@ -11,6 +11,7 @@ from replicell import runtime
 CHECKOUT = runtime.checkout_root()
 REPO = CHECKOUT  # backwards-compatible alias; None when installed
 HOST = "127.0.0.1"
+CONTAINER_BIND = "0.0.0.0"  # noqa: S104 - opt-in, for Docker
 PRIVATE_HOME = Path.home() / ".local" / "share" / "replicell" / "workbench"
 
 
@@ -39,6 +40,13 @@ def _parser() -> argparse.ArgumentParser:
         "(loopback only). Open the printed address in a browser.",
     )
     parser.add_argument("--port", type=int, default=8765, help="default 8765")
+    parser.add_argument(
+        "--bind",
+        choices=(HOST, CONTAINER_BIND),
+        default=HOST,
+        help=f"{CONTAINER_BIND} is for containers only: publish the port on "
+        "127.0.0.1. Requests must still use a local host name",
+    )
     parser.add_argument(
         "--workspace",
         type=Path,
@@ -144,7 +152,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Replicell workbench: http://{HOST}:{args.port}/")  # noqa: T201
     uvicorn.run(
         app,
-        host=HOST,
+        host=args.bind,
         port=args.port,
         access_log=False,
         log_level="warning",

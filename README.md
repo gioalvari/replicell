@@ -1,5 +1,7 @@
 # Replicell
 
+[![CI](https://github.com/gioalvari/replicell/actions/workflows/ci.yml/badge.svg)](https://github.com/gioalvari/replicell/actions/workflows/ci.yml)
+
 **Does a gene signature found in one group of people hold up in another?**
 
 Single-cell studies often report a "signature": genes that go up or down in a
@@ -66,11 +68,24 @@ The signature carries over in this cohort. It does not show that the genes cause
 the disease, and part of the difference may relate to patients having fewer β
 cells. Details: [docs/t2d-case-study.md](docs/t2d-case-study.md).
 
-## Try it with synthetic data
+## Try it with Docker
+
+Docker includes R and everything else. The first build takes a few minutes.
+
+```bash
+docker build -t replicell .
+docker run --rm -p 127.0.0.1:8765:8765 -v replicell-data:/workspace replicell
+```
+
+Open <http://127.0.0.1:8765> and load the synthetic demo. Keep `127.0.0.1` in the
+command: the app has no login. To use your own `.h5ad` files, add
+`-v /path/to/folder:/h5ad:ro` before `replicell` and `--h5ad-dir /h5ad` after it.
+
+## Install without Docker
 
 You need Python 3.12, [uv](https://docs.astral.sh/uv/), and R with the `edgeR`
-and `sandwich` packages. A tested R environment for Apple Silicon is described in
-the [case study page](docs/t2d-case-study.md#r-environment-and-synthetic-checks).
+and `sandwich` packages. `micromamba create -f stats/environment.yml`
+installs the tested R versions.
 
 ```bash
 uv sync --locked --extra anndata
@@ -103,7 +118,7 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
   measured completely.
 - The diabetes result cannot be rebuilt from this repository alone: the gene
   mapping and the study protocol are private while data rights are reviewed.
-- The R environment has been tested only on Apple Silicon Macs.
+- Tested on Apple Silicon Macs and Linux (x86-64), not on Windows.
 
 ## Where to find things
 

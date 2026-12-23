@@ -1,0 +1,11 @@
+# R environment for Linux and CI (same versions as the osx-arm64 lock).
+name: replicell-r
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - r-base=4.5.3
+  - bioconductor-edger=4.10.7
+  - bioconductor-limma=3.68.5
+  - r-sandwich=3.1_3
