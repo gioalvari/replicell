@@ -27,7 +27,7 @@ RUN micromamba create -y -p /opt/r -f /tmp/environment.yml && micromamba clean -
 FROM python:3.12-slim-bookworm
 COPY --from=r /opt/r /opt/r
 COPY --from=py /opt/replicell /opt/replicell
-ENV PATH=/opt/replicell/bin:/usr/local/bin:/usr/bin:/bin \
+ENV PATH=/opt/replicell/bin:$PATH \
     REPLICELL_RSCRIPT=/opt/r/bin/Rscript
 RUN useradd --create-home --uid 1000 replicell \
  && install -d -m 700 -o replicell -g replicell /workspace

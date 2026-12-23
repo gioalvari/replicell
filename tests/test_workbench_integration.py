@@ -47,6 +47,7 @@ def _payload() -> dict[str, Any]:
 @pytest.fixture
 def client(tmp_path: Path) -> Any:
     from fastapi.testclient import TestClient
+
     from replicell.workbench.api import create_app
 
     archive = tmp_path / "archive"
