@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Replicell: T2D β-cell signature check, Bandesh et al. (2026) data</title>
+<style>{{STYLES}}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead__title">
+    <p class="masthead__project">Replicell</p>
+    <h1>Does the Elgamal T2D β-cell signature hold in an independent cohort?</h1>
+    <p class="masthead__sub">Retrospective test of the Elgamal signature in the Bandesh cohort. A separate analysis reproduces Bandesh Figure 2A from the authors’ pseudobulk counts.</p>
+  </div>
+  <div class="masthead__actions" role="group" aria-label="Report export">
+    <button type="button" class="btn btn--primary" id="btn-print">Print or save as PDF</button>
+    <p class="masthead__meta" id="prov-date"></p>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <ul id="nav-list">
+      <li><a href="#outcome" data-view="outcome">Outcome</a></li>
+      <li><a href="#cohort" data-view="cohort">Cohort and limits</a></li>
+      <li><a href="#genes" data-view="genes">78 genes</a></li>
+      <li><a href="#five" data-view="five">Five reversed genes</a></li>
+      <li><a href="#bridge" data-view="bridge">Bridge sensitivity</a></li>
+      <li><a href="#figure" data-view="figure">Figure 2A</a></li>
+      <li><a href="#versions" data-view="versions">Versions</a></li>
+      <li><a href="#methods" data-view="methods">Methods and sources</a></li>
+    </ul>
+    <label class="rail__toggle"><input type="checkbox" id="show-all"> Show all sections</label>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <div id="load-error" class="notice notice--error" role="alert" hidden></div>
+
+    <!-- OUTCOME -->
+    <section id="outcome" class="view" aria-labelledby="h-outcome">
+      <h2 id="h-outcome">Outcome</h2>
+      <div class="lede">
+        <p class="lede__verdict" id="verdict"></p>
+        <dl class="keyfig" id="keyfig"></dl>
+      </div>
+      <figure class="plot">
+        <figcaption>
+          <h3>Signed score contrast, T2D − ND</h3>
+          <p>Adjusted difference in the partial signed score (mean log<sub>2</sub> CPM of up genes minus down genes). Squares are estimates, lines are 95% confidence intervals (HC3). The dashed line marks zero. The grey bar is the range of leave-one-donor-out point estimates, not an interval.</p>
+        </figcaption>
+        <div class="plot__body" id="forest-main"></div>
+      </figure>
+      <figure class="plot">
+        <figcaption>
+          <h3>Arm components</h3>
+          <p>Mean T2D − ND difference for each arm separately, with its natural sign. These answer a different question from the contrast above and are on their own scale.</p>
+        </figcaption>
+        <div class="plot__body" id="forest-arms"></div>
+      </figure>
+      <div class="table-wrap">
+        <table class="data" id="sens-table">
+          <caption>Sensitivity analyses (aggregate rows only)</caption>
+          <thead><tr>
+            <th scope="col">Analysis</th><th scope="col">Status</th>
+            <th scope="col" class="num">ND / T2D</th><th scope="col" class="num">Estimate</th>
+            <th scope="col" class="num">SE</th><th scope="col" class="num">95% CI</th>
+            <th scope="col" class="num">df</th><th scope="col" class="num">p</th><th scope="col">Conclusion</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- COHORT -->
+    <section id="cohort" class="view" aria-labelledby="h-cohort">
+      <h2 id="h-cohort">Cohort and limits</h2>
+      <div class="cols">
+        <div>
+          <h3>Who is in the analysis</h3>
+          <div id="cohort-bars" class="cohort"></div>
+          <dl class="facts" id="cohort-facts"></dl>
+        </div>
+        <div>
+          <h3>What this check cannot show</h3>
+          <ul class="limits">
+            <li><strong>Partial proxy.</strong> <span id="lim-proxy"></span></li>
+            <li><strong>Retrospective.</strong> Decisions were made after the source study was public. The protocol was not preregistered.</li>
+            <li><strong>Not causal.</strong> Group differences in expression do not show that genes drive, or result from, diabetes.</li>
+            <li><strong>Not every gene.</strong> The score summarises the signature; gene-wise results are secondary, and genes are not independent replicates.</li>
+            <li><strong>Same target cohort.</strong> The source signature comes from HPAP. The Replicell analysis and the Figure 2A refit both use Bandesh donors, so they are not two independent replications.</li>
+            <li><strong>Independence.</strong> The authors report independent donors. Only 38 of 48 public donor identifiers could be compared directly, and no overlap was found. No identifier-level information is shown here.</li>
+            <li><strong>Exclusions.</strong> <span id="lim-pd"></span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- GENES -->
+    <section id="genes" class="view" aria-labelledby="h-genes">
+      <h2 id="h-genes">The 78 mapped genes</h2>
+      <p class="intro" id="genes-intro"></p>
+      <div class="toolbar" role="group" aria-label="Gene table controls">
+        <label class="field">
+          <span>Search gene or Ensembl ID</span>
+          <input type="search" id="gene-search" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="seg" role="radiogroup" aria-label="Filter genes" id="gene-filter">
+          <button type="button" role="radio" aria-checked="true" data-filter="all">All</button>
+          <button type="button" role="radio" aria-checked="false" data-filter="concordant">Concordant</button>
+          <button type="button" role="radio" aria-checked="false" data-filter="discordant">Discordant</button>
+          <button type="button" role="radio" aria-checked="false" data-filter="significant">FDR &lt; 0.05</button>
+        </div>
+        <button type="button" class="btn" id="dl-genes">Download CSV</button>
+      </div>
+      <p class="status" id="gene-count" aria-live="polite"></p>
+      <div class="split">
+        <div class="table-wrap table-wrap--tall">
+          <table class="data data--interactive" id="gene-table">
+            <caption class="sr-only">Gene-wise results; select a row for details</caption>
+            <thead><tr>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="gene">Gene</button></th>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="direction">Expected</button></th>
+              <th scope="col" class="num" aria-sort="none"><button type="button" data-sort="log2fc">log<sub>2</sub>FC</button></th>
+              <th scope="col" class="num" aria-sort="none"><button type="button" data-sort="p_value">p</button></th>
+              <th scope="col" class="num" aria-sort="ascending"><button type="button" data-sort="fdr">FDR</button></th>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="concordant">Sign</button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="empty" id="gene-empty" hidden>No genes match this search and filter.</p>
+        </div>
+        <aside class="detail" id="gene-detail" aria-live="polite" aria-labelledby="gene-detail-h">
+          <h3 id="gene-detail-h">Gene details</h3>
+          <p class="muted">Select a row to see the expected and observed effect.</p>
+        </aside>
+      </div>
+      <div class="print-only" id="genes-print"></div>
+    </section>
+
+    <!-- FIVE -->
+    <section id="five" class="view" aria-labelledby="h-five">
+      <h2 id="h-five">Five genes with reversed signs</h2>
+      <p class="intro">We selected these five genes after seeing the results. All were positive in Elgamal and negative in both Bandesh analyses. All five passed the 78-gene FDR threshold in Replicell; none passed the transcriptome-wide threshold in the refit. We did not test for a difference between cohorts.</p>
+      <figure class="plot">
+        <figcaption>
+          <h3>Signed log<sub>2</sub> fold change by source</h3>
+          <p id="five-caption"></p>
+        </figcaption>
+        <div class="legend" id="five-legend"></div>
+        <div class="plot__body" id="five-plot"></div>
+      </figure>
+      <div class="table-wrap">
+        <table class="data" id="five-table">
+          <caption>Values and q values with their BH family</caption>
+          <thead><tr>
+            <th scope="col">Gene</th>
+            <th scope="col" class="num">Source log<sub>2</sub>FC</th>
+            <th scope="col" class="num">Replicell log<sub>2</sub>FC</th>
+            <th scope="col" class="num">Replicell q <span class="th-note" id="five-fam-r"></span></th>
+            <th scope="col" class="num">Refit log<sub>2</sub>FC</th>
+            <th scope="col" class="num">Refit q <span class="th-note" id="five-fam-f"></span></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BRIDGE -->
+    <section id="bridge" class="view" aria-labelledby="h-bridge">
+      <h2 id="h-bridge">Bridge: how each analysis stage moves the genes</h2>
+      <p class="intro">All five estimates stayed negative. Holding the final QL fit fixed, five passed the 5% FDR threshold across 78 genes and none across 17,304. Some stages change multiple inputs together. This exploratory comparison cannot establish the cause of a reversal.</p>
+      <div id="bridge-empty" class="notice" hidden>No bridge results are included in this build.</div>
+      <div id="bridge-body">
+        <div class="toolbar" role="group" aria-label="Bridge controls">
+          <label class="field">
+            <span>Gene</span>
+            <select id="bridge-gene"></select>
+          </label>
+          <label class="field">
+            <span>Stage for table</span>
+            <select id="bridge-stage"></select>
+          </label>
+          <button type="button" class="btn" id="dl-bridge">Download bridge CSV</button>
+        </div>
+        <figure class="plot">
+          <figcaption>
+            <h3 id="bridge-plot-h">log<sub>2</sub>FC across stages</h3>
+            <p>Filled marks: FDR &lt; 0.05 across all tested genes. Rings: FDR &lt; 0.05 across 78 genes without a full-set pass. Open marks: no available adjustment passed. A dash means the adjustment is unavailable, not a negative result.</p>
+          </figcaption>
+          <div class="plot__body" id="bridge-plot"></div>
+        </figure>
+        <div class="table-wrap table-wrap--tall">
+          <table class="data" id="bridge-table">
+            <caption id="bridge-table-cap">Genes at selected stage</caption>
+            <thead><tr>
+              <th scope="col">Gene</th><th scope="col" class="num">log<sub>2</sub>FC</th>
+              <th scope="col" class="num">p</th><th scope="col" class="num">FDR, all tested</th>
+              <th scope="col" class="num">FDR, 78 only</th><th scope="col" class="num">Genes tested</th>
+              <th scope="col">Change vs previous stage</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FIGURE -->
+    <section id="figure" class="view" aria-labelledby="h-figure">
+      <h2 id="h-figure">Figure 2A reconstruction</h2>
+      <p class="intro">Volcano plot of the β-cell T2D vs ND comparison in the layout of Bandesh et al. (2026), Figure 2A. The provenance line under the panel names the data source.</p>
+      <div class="toolbar" role="group" aria-label="Figure controls">
+        <div class="seg" role="radiogroup" aria-label="Zoom" id="fig-zoom">
+          <button type="button" role="radio" aria-checked="true" data-zoom="fit">Fit</button>
+          <button type="button" role="radio" aria-checked="false" data-zoom="1">100%</button>
+          <button type="button" role="radio" aria-checked="false" data-zoom="2">200%</button>
+        </div>
+        <a class="btn" id="dl-figure" download="replicell-figure2a.png">Download PNG</a>
+      </div>
+      <div class="figframe" id="figframe" tabindex="0" role="region" aria-label="Figure 2A, scrollable when zoomed">
+        <img id="fig-img" alt="">
+      </div>
+      <p class="notice" id="fig-missing" hidden>The figure is not included in this build.</p>
+    </section>
+
+    <!-- VERSIONS -->
+    <section id="versions" class="view" aria-labelledby="h-versions">
+      <h2 id="h-versions">Software versions compared</h2>
+      <p class="intro">The refits use the same archived counts. Overlap counts genes selected in both the refit and EV7 with the same sign. The R environments also differ, so changes cannot be attributed solely to edgeR.</p>
+      <div class="table-wrap">
+        <table class="data" id="versions-table">
+          <caption class="sr-only">Refit results by software version</caption>
+          <thead><tr>
+            <th scope="col">Version</th><th scope="col" class="num">Genes tested</th>
+            <th scope="col" class="num">FDR pass</th><th scope="col" class="num">Selected</th>
+            <th scope="col" class="num">Up</th><th scope="col" class="num">Down</th>
+            <th scope="col" class="num">Overlap</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- METHODS -->
+    <section id="methods" class="view" aria-labelledby="h-methods">
+      <h2 id="h-methods">Methods and data sources</h2>
+      <div class="cols prose">
+        <div>
+          <h3>Methods</h3>
+          <p>The signature is the 79-gene T2D β-cell list from Elgamal et al. (Table 9). 78 genes mapped to the Bandesh data (58 up, 20 down); AC027031.2 was unavailable. The score is the mean log<sub>2</sub> CPM of up genes minus the mean of down genes, per donor, on pseudobulk counts with TMM normalisation.</p>
+          <p>The primary model is ordinary least squares adjusted for age, sex and chemistry, with HC3 standard errors and two-sided t intervals. Donors are the unit of analysis. Leave-one-donor-out fits are dependent diagnostics, not new cohorts.</p>
+          <p>Gene-wise results use an edgeR quasi-likelihood fit. Their BH correction covers the 78 mapped genes only, not the whole transcriptome.</p>
+        </div>
+        <div>
+          <h3>Data sources</h3>
+          <ul>
+            <li>Bandesh et al. (2026), <cite>EMBO Journal</cite>, doi:10.1038/s44318-026-00744-w. Replicell used CELLxGENE β-cell data (version faacd98e-af54-459d-8a7a-74427766bc81) and Table EV1. Figure 2A used the authors’ pseudobulk counts from Zenodo 14656366 (CC BY 4.0).</li>
+            <li>Elgamal et al., Table 9, doi:10.2337/figshare.23925765.</li>
+          </ul>
+          <h3>Provenance</h3>
+          <div class="table-wrap">
+            <table class="data data--compact" id="hash-table">
+              <caption class="sr-only">SHA-256 hashes of result files</caption>
+              <thead><tr><th scope="col">File</th><th scope="col">SHA-256</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="colophon">
+      <p>Replicell. Aggregate results only; no individual donor data are included. Generated <span id="foot-date"></span>.</p>
+    </footer>
+  </main>
+</div>
+
+<script type="application/json" id="replicell-data">{{DATA}}</script>
+<script>{{APP}}</script>
+</body>
+</html>

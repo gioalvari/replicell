@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Replicell: independent checks of published single-cell findings</title>
+<style>{{STYLES}}</style>
+</head>
+<body class="mode-overview">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div>
+    <p class="masthead__project">Replicell</p>
+    <h1>Independent checks of published single-cell findings</h1>
+    <p class="masthead__sub">Each case tests one published claim in a different dataset. Estimates are on each study's own scale and are not ranked or pooled.</p>
+  </div>
+  <div class="masthead__actions" role="group" aria-label="Export">
+    <button type="button" class="btn btn--primary" id="btn-print">Print or save as PDF</button>
+    <button type="button" class="btn" id="dl-all">Download all cases (CSV)</button>
+    <p class="masthead__meta" id="report-date"></p>
+  </div>
+</header>
+
+<nav class="casebar" aria-label="Cases">
+  <ul id="case-nav">
+    <li><a href="#overview" data-nav="overview">Overview</a></li>
+  </ul>
+</nav>
+
+<main id="main" tabindex="-1">
+  <div id="load-error" class="notice notice--error" role="alert" hidden></div>
+
+  <section id="overview" aria-labelledby="h-overview">
+    <h2 id="h-overview">Cases</h2>
+    <p class="intro">A case <em>supports the expected direction</em> only when its 95% confidence interval excludes zero on the side the original study predicts. Cases are listed in report order; the scales are not comparable across cases.</p>
+    <ol class="cards" id="cards"></ol>
+    <section id="holm" class="holm" aria-labelledby="h-holm" hidden></section>
+  </section>
+
+  <section id="study-view" aria-live="polite" hidden></section>
+
+  <div id="print-all" class="print-all" aria-hidden="true"></div>
+
+  <footer class="colophon">
+    <p>Replicell. Aggregate estimates only; no individual-level data are included in this report.</p>
+  </footer>
+</main>
+
+<script type="application/json" id="replicell-data">{{DATA}}</script>
+<script>{{APP}}</script>
+</body>
+</html>

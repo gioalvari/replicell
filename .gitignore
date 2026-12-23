@@ -1,0 +1,40 @@
+# Virtual environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+artifacts/
+
+# Raw data, derived outputs and audit manifests (never committed)
+data/
+raw/
+results/
+outputs/
+FEATURE_MAPPING.tsv
+donors.tsv
+counts.tsv
+manifest.json
+.replicell-*/
+.env
+.env.*
+*.h5ad
+*.h5
+*.xlsx
+*.xls
+node_modules/
+*.tsbuildinfo
+.DS_Store
+
+# Synthetic browser demo inputs are safe to track
+!workbench/public/demo/counts.tsv
+!workbench/public/demo/donors.tsv
