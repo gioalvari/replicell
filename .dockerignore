@@ -1,0 +1,13 @@
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!src
+!stats
+!workbench
+workbench/node_modules
+workbench/dist
+**/__pycache__
+**/*.tsbuildinfo
+**/.DS_Store
