@@ -95,12 +95,20 @@ one <- function(s, i, r) {
   do.call(rbind, rows)
 }
 
+# Each finished scenario is saved, so an interrupted run can be resumed.
+parts <- paste0(out, ".", reps, ".parts")
+dir.create(parts, showWarnings = FALSE)
 all <- lapply(seq_along(S), function(i) {
+  part <- file.path(parts, paste0(S[[i]]$name, ".rds"))
+  if (file.exists(part)) return(readRDS(part))
   t0 <- proc.time()[["elapsed"]]
   x <- parallel::mclapply(seq_len(reps), function(r) one(S[[i]], i, r), mc.cores = cores)
   bad <- !vapply(x, is.data.frame, NA)
   if (any(bad)) stop("replicate failed: ", as.character(x[[which(bad)[1]]]))
   cat(S[[i]]$name, round(proc.time()[["elapsed"]] - t0), "s\n")
-  do.call(rbind, x)
+  x <- do.call(rbind, x)
+  saveRDS(x, paste0(part, ".tmp"))
+  file.rename(paste0(part, ".tmp"), part)
+  x
 })
 write.table(do.call(rbind, all), out, sep = "\t", quote = FALSE, row.names = FALSE)
