@@ -1,0 +1,40 @@
+{
+  "h5ad_sha256": "7745390104ccfb5110fcfcdab20ffe8da2c680183b3fc10d3e41f6ada112f0fc",
+  "analyses": {
+    "primary": {
+      "protocol_sha256": "39a459f8f57f65eae60b973e4467afe707aff044452ad327f2aa7d7264db5b24",
+      "n_case": 44,
+      "n_control": 12,
+      "n_up": 408,
+      "n_down": 279
+    },
+    "fibroblast-specific genes": {
+      "protocol_sha256": "0e9feec885423fef59af8a644bb07083b7aa14aca7e457ab0fae42c7a21d61a6",
+      "n_case": 44,
+      "n_control": 12,
+      "n_up": 113,
+      "n_down": 101
+    },
+    "without American donors": {
+      "protocol_sha256": "b4570e9c7959aa09074b7dec25dff6fc520874b04608d6c5893d3e8219670620",
+      "n_case": 39,
+      "n_control": 12,
+      "n_up": 408,
+      "n_down": 279
+    },
+    "with children": {
+      "protocol_sha256": "61189c329ce87e9ff57feb5ad9d804ebb763c08b681f0485318e062e91bd9d62",
+      "n_case": 50,
+      "n_control": 12,
+      "n_up": 408,
+      "n_down": 279
+    },
+    "no covariates": {
+      "protocol_sha256": "304a5bf02a1684d6092d68202d39cb7c54bf62ddbd3546f5eacbc45e09c5bbf5",
+      "n_case": 44,
+      "n_control": 12,
+      "n_up": 408,
+      "n_down": 279
+    }
+  }
+}
