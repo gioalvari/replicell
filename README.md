@@ -18,7 +18,7 @@ Research use only: it is not a diagnostic tool.
 
 - **Cells are not independent patients.** Thousands of cells from ten people are
   still ten people. Treating cells as replicates makes weak results look certain.
-- **A small p-value is not enough.** In our diabetes data, about 17% of random
+- **A small p-value is not enough.** In our [diabetes data](docs/t2d-case-study.md), about 17% of random
   gene sets would also have passed the main test.
 - **Groups can differ for technical reasons,** such as fewer cells or less
   sequencing in patients than in controls.
@@ -51,22 +51,28 @@ Further checks sit beside the verdict and never change it:
 It also handles several cohorts together (random-effects synthesis from three
 cohorts up) and paired samples from the same person.
 
-## Example: type 2 diabetes
+## Example you can rerun: heart failure
 
-A 79-gene β-cell signature from [Elgamal et al. 2023](https://doi.org/10.2337/db23-0130),
-tested in donors from [Bandesh et al. 2026](https://doi.org/10.1038/s44318-026-00744-w)
-(17 with T2D, 17 without; 78 of the 79 genes available):
+Genes that change in heart fibroblasts in dilated cardiomyopathy
+([Koenig et al. 2022](https://doi.org/10.1038/s44161-022-00028-6)), tested in
+other people ([Reichart et al. 2022](https://doi.org/10.1126/science.abo1984):
+44 patients, 12 controls; 687 of 714 genes available).
 
 | | Result |
 |---|---|
-| Score difference, T2D minus controls | **1.35** (95% CI 0.91 to 1.80): supported |
+| Score difference, patients minus controls | **1.26** (95% CI 0.97 to 1.55): supported |
 | Random gene sets reaching the signature | 0 of 2,000 |
-| Median β cells per donor | 1,311 in T2D, 2,566 in controls: flagged |
-| Difference after adjusting for cell number | 1.18 (95% CI 0.63 to 1.73) |
+| Only genes not shared with other cell types | 1.15 (95% CI 0.85 to 1.44) |
+| Median cells per donor | 653 in patients, 623 in controls |
 
-The signature carries over in this cohort. It does not show that the genes cause
-the disease, and part of the difference may relate to patients having fewer β
-cells. Details: [docs/t2d-case-study.md](docs/t2d-case-study.md).
+The rules were [published](examples/heart-dcm/PROTOCOL.md) before the result was
+computed. A positive result was expected: this shows that the method can be
+rerun, not a discovery. One command downloads the public data (978 MB) and
+repeats everything: see [examples/heart-dcm](examples/heart-dcm/README.md).
+
+A second example, in type 2 diabetes, shows a case with a warning: patients had
+about half as many cells as controls. See
+[docs/t2d-case-study.md](docs/t2d-case-study.md).
 
 ## Try it with Docker
 
@@ -116,8 +122,10 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
 - The random-set check resamples genes, not people, so it is descriptive.
 - How often the full analysis errs with very few donors has not yet been
   measured completely.
-- The diabetes result cannot be rebuilt from this repository alone: the gene
-  mapping and the study protocol are private while data rights are reviewed.
+- The heart example can be rebuilt from public data. The diabetes one cannot:
+  its gene mapping and protocol are private while data rights are reviewed.
+- The heart and diabetes examples support their signatures; we have no strong
+  public example yet of a signature that fails.
 - Tested on Apple Silicon Macs and Linux (x86-64), not on Windows.
 
 ## Where to find things
@@ -130,6 +138,7 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
 | [docs/multicohort.md](docs/multicohort.md) | Several cohorts |
 | [docs/diagnostics-contract.md](docs/diagnostics-contract.md) | Random-set and balance checks |
 | [docs/multicase.md](docs/multicase.md) | Other cases: IPF, Alzheimer's, colorectal cancer |
+| [examples/heart-dcm](examples/heart-dcm/README.md) | Real example with public data |
 | `src/replicell/` | Python code |
 | `stats/` | Statistical models in R |
 | `workbench/` | Browser interface (React, TypeScript) |
@@ -138,6 +147,7 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
 ## License
 
 The **code** is licensed under Apache 2.0. The license does **not** cover the
-data. The source supplement (CC BY-NC-SA 4.0), the CELLxGENE data, Table EV1
-and every derived file (mapping, counts, donor metadata) remain under their own
-terms and are not redistributed here.
+data. The gene lists in `examples/heart-dcm` come from Koenig et al. 2022 and are
+under CC BY 4.0. For the diabetes study, the source supplement (CC BY-NC-SA 4.0),
+the CELLxGENE data, Table EV1 and every derived file remain under their own terms
+and are not redistributed here.

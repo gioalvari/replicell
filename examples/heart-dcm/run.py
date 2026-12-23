@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import shutil
 import time
 import urllib.request
@@ -176,6 +177,16 @@ def main() -> None:
         )
     args.out.write_text(json.dumps(results, indent=2) + "\n")
     print(f"written {args.out}")
+    published = json.loads((HERE / "results.json").read_text())
+    for name, new in results.items():
+        old = published[name]
+        same = new["verdict"] == old["verdict"] and all(
+            math.isclose(new[k], old[k], rel_tol=1e-6)
+            for k in ("estimate", "ci_low", "ci_high")
+        )
+        if not same:
+            raise SystemExit(f"{name}: differs from the published result")
+    print("all five analyses match the published results")
 
 
 if __name__ == "__main__":
