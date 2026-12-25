@@ -30,6 +30,9 @@ def main() -> None:
         type=Path,
         default=Path.home() / ".cache/replicell" / f"{heart.VERSION}.h5ad",
     )
+    parser.add_argument("--cells", type=int, nargs="+", default=CELLS)
+    parser.add_argument("--min-cells", type=int, default=MIN_CELLS)
+    parser.add_argument("--seed", type=int, default=SEED)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     heart.download(args.h5ad)
@@ -60,9 +63,9 @@ def main() -> None:
             "cells": n_cells,
         }
     ).to_csv(args.out / "donors.tsv", sep="\t", index=False)
-    rng = np.random.default_rng(SEED)
-    big = np.flatnonzero(n_cells >= MIN_CELLS)
-    for size in CELLS:
+    rng = np.random.default_rng(args.seed)
+    big = np.flatnonzero(n_cells >= args.min_cells)
+    for size in args.cells:
         rows, who, columns = [], [], []
         for d in big:
             cells = np.flatnonzero(codes == d)
