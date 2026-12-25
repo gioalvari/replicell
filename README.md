@@ -25,6 +25,8 @@ Research use only: it is not a diagnostic tool.
 
 ## How it works
 
+![How Replicell works: a published signature and cells from new people become one score per person; patients and controls are compared; the 95% interval gives the verdict, with three checks beside it](docs/how-it-works.svg)
+
 1. **Input.** Raw counts for one cell type, a table of donors (case or control,
    plus covariates such as age) and the signature (genes marked up or down).
    Counts can come from `.h5ad` files or CSV/TSV tables.
