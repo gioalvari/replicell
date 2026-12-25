@@ -55,6 +55,10 @@ Location: single and paired results `result.diagnostics`; several cohorts
 - Small simulation without any group effect (200 datasets, 6 v 6 donors, 600
   genes): `p_value <= 0.05` in 6% with independent genes and 3.5% with a
   correlated signature. This is a sanity check, not a calibration study.
+- Known defect: with 50 nuclei per donor in cases and 200 in controls,
+  `p_value <= 0.05` in 31% of 2,000 datasets without a group effect. Do not rely
+  on it when `balance` shows very different cells per donor. See the
+  [calibration study](../validation/calibration/README.md).
 
 ### `balance`: cells and sequencing depth per donor
 

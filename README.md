@@ -120,8 +120,13 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
 - Replicell cannot verify that donors are distinct people or that two cohorts do
   not overlap. You must confirm it.
 - The random-set check resamples genes, not people, so it is descriptive.
-- How often the full analysis errs with very few donors has not yet been
-  measured completely.
+- With few donors it misses many real differences. In
+  [our simulation](validation/calibration/README.md) on real heart donors, false
+  alarms stayed below 5%, but with 6 donors per group a clear difference was found
+  only 35% of the time. "Inconclusive" does not mean "not replicated".
+- The random-set check is unreliable when cases and controls have very different
+  numbers of cells: with 50 against 200 it gave 31% false alarms instead of 5%.
+  The main verdict was not affected.
 - The heart example can be rebuilt from public data. The diabetes one cannot:
   its gene mapping and protocol are private while data rights are reviewed.
 - The heart and diabetes examples support their signatures; we have no strong
