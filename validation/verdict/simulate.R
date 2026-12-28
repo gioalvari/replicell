@@ -1,6 +1,7 @@
 # Old and new verdict on the same repeats (see PROTOCOL.md).
 # Run from the repository root:
 #   Rscript --vanilla validation/verdict/simulate.R DATA_DIR OUT_TSV [REPS] [CORES]
+# The second tissue sets SIGNATURE and SEED (see validation/blood/README.md).
 # "new" calls the shipped functions; "old" is version 0.8 (raw score, HC3, residual df).
 Sys.setenv(WORKBENCH_NO_MAIN = "1")
 source("stats/workbench.R")
@@ -8,7 +9,7 @@ args <- commandArgs(TRUE)
 dir <- args[1]; out <- args[2]
 reps <- if (length(args) > 2L) as.integer(args[3]) else 2000L
 cores <- if (length(args) > 3L) as.integer(args[4]) else max(1L, parallel::detectCores() - 2L)
-SEED <- if (nzchar(Sys.getenv("PILOT"))) 1L else 20261231L
+SEED <- if (nzchar(Sys.getenv("PILOT"))) 1L else as.integer(Sys.getenv("SEED", "20261231"))
 MAX_LEVERAGE <- 0.99 # as in src/replicell/workbench/inputs.py
 EXTRA_SD <- 0.6
 
@@ -17,7 +18,7 @@ donors <- read.delim(file.path(dir, "donors.tsv"))
 sizes <- c("50", "200", "400")
 counts <- c(list(all = read_counts("counts.tsv")),
             setNames(lapply(sizes, function(s) read_counts(paste0("cells", s, ".tsv"))), sizes))
-sig <- read.delim("examples/heart-dcm/signature.tsv")
+sig <- read.delim(Sys.getenv("SIGNATURE", "examples/heart-dcm/signature.tsv"))
 sig <- sig[sig$gene %in% rownames(counts$all), ]
 UP <- sig$gene[sig$direction == "up"]; DOWN <- sig$gene[sig$direction == "down"]
 
