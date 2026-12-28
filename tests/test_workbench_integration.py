@@ -25,11 +25,11 @@ BASE = "http://127.0.0.1:8765"
 HEADERS = {"Origin": BASE, "X-Replicell": "local"}
 TOL = 1e-6
 EXPECTED = {
-    "estimate": 0.3211425439,
-    "se": 0.1708656207,
-    "p_value": 0.07412422827,
-    "ci_low": -0.0341919665,
-    "ci_high": 0.6764770543,
+    "estimate": 0.3076629737,
+    "se": 0.1576172712,
+    "p_value": 0.07032767105,
+    "ci_low": -0.0289918194,
+    "ci_high": 0.6443177667,
 }
 
 
@@ -108,7 +108,7 @@ def test_demo_audit_run_history_and_lock(client: Any, tmp_path: Path) -> None:
     assert run_resp.status_code == 200, run_resp.text
     _no_donor_ids(run_resp.text)
     run = run_resp.json()
-    assert run["df"] == 21
+    assert run["df"] == pytest.approx(14.649453, abs=TOL)
     for key, value in EXPECTED.items():
         assert run[key] == pytest.approx(value, abs=TOL), key
     assert run["verdict"] == "inconclusive"

@@ -1,4 +1,4 @@
-# Specificity and balance diagnostics (v0.8)
+# Specificity and balance diagnostics (v0.9)
 
 Every new run carries a `diagnostics` object. It never changes the estimate,
 interval, p-value or verdict. Older saved runs do not have it.
@@ -42,7 +42,9 @@ Location: single and paired results `result.diagnostics`; several cohorts
   fixed, so equal inputs give equal output.
 - Each set goes through the same model. The average estimate of the random sets
   (`null_mean`) is subtracted from every set and from the signature before dividing
-  by the standard error, because uneven cells shift all sets alike. `p_value` is the share, with a +1
+  by the standard error, because uneven cells shift all sets alike. Between
+  people, since 0.9, the score of similar background genes is subtracted from every set
+  as it is from the signature, so little shift remains. `p_value` is the share, with a +1
   correction, of sets whose t statistic is at least as far in the expected
   direction as the signature's. The smallest possible value is 1/2001.
 - `call`: `specific` if `p_value <= 0.05`, else `not_specific`; `unavailable`

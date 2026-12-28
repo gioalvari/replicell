@@ -175,9 +175,9 @@ def parse_output(text: str, audit: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(audit_df, int | float) or audit_df < 3:
         raise RuntimeError(_FIT_ERROR)
     df = out["df"]
-    if df != round(df) or int(df) != audit_df:
+    # Satterthwaite df: at most the residual df, usually not a whole number.
+    if not 0 < df <= audit_df + 1e-6:
         raise RuntimeError(_FIT_ERROR)
-    out["df"] = int(df)
     if not (out["se"] > 0 and out["ci_low"] < out["estimate"] < out["ci_high"]):
         raise RuntimeError(_FIT_ERROR)
     if not 0.0 <= out["p_value"] <= 1.0:

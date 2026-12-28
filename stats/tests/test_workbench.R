@@ -54,19 +54,40 @@ run_cli <- function(dir, out = tempfile("o", tmpdir = root, fileext = ".tsv")) {
   list(status = st, out = out, err = paste(readLines(err), collapse = "\n"))
 }
 
-# Independent oracle: TMM via DGEList, CPM by hand, OLS + HC3 by hand.
+# Mean of the non-signature genes in each signature gene's expression bin, gene by gene.
+o_control <- function(lc, up, down) {
+  lev <- rowMeans(lc); n <- length(lev); bins <- max(1, min(20, floor(n / 50)))
+  other <- !rownames(lc) %in% c(up, down)
+  repeat {
+    bin <- ceiling(rank(lev, ties.method = "first") * bins / n)
+    ok <- all(sapply(bin[!other], function(b) sum(other & bin == b)) >= 10)
+    if (ok || bins == 1) break
+    bins <- floor(bins / 2)
+  }
+  arm <- function(g) rowMeans(sapply(match(g, rownames(lc)), function(i)
+    colMeans(lc[other & bin == bin[i], , drop = FALSE])))
+  arm(up) - arm(down)
+}
+# Bell-McCaffrey df: the HC2 variance is the quadratic form y'By.
+o_df <- function(X) {
+  P <- X %*% solve(crossprod(X)); H <- P %*% t(X); M <- diag(nrow(X)) - H
+  B <- M %*% diag(P[, 2]^2 / (1 - diag(H))) %*% M
+  sum(diag(B))^2 / sum(diag(B %*% B))
+}
+# Independent oracle: TMM via DGEList, CPM by hand, OLS + HC2 by hand.
 oracle <- function(x) {
   m <- x$m; keep <- rowSums(m) > 0
   y <- edgeR::normLibSizes(edgeR::DGEList(m[keep, ], lib.size = colSums(m)))
   eff <- y$samples$lib.size * y$samples$norm.factors
   pc <- 2 * eff / mean(eff)
   lc <- log2(t((t(m) + pc) / (eff + 2 * pc)) * 1e6)
-  s <- colMeans(lc[x$up, , drop = FALSE]) - colMeans(lc[x$down, , drop = FALSE])
+  s <- colMeans(lc[x$up, , drop = FALSE]) - colMeans(lc[x$down, , drop = FALSE]) -
+    o_control(lc, x$up, x$down)
   X <- cbind(1, as.numeric(x$grp == "case"), x$cov)
   XtXi <- solve(crossprod(X)); b <- XtXi %*% crossprod(X, s)
   e <- as.numeric(s - X %*% b); h <- rowSums((X %*% XtXi) * X)
-  V <- XtXi %*% crossprod(X * (e / (1 - h))) %*% XtXi
-  df <- nrow(X) - ncol(X); se <- sqrt(V[2, 2])
+  V <- XtXi %*% crossprod(X * (e / sqrt(1 - h))) %*% XtXi
+  df <- o_df(X); se <- sqrt(V[2, 2])
   list(est = b[2], se = se, df = df, p = 2 * pt(-abs(b[2] / se), df), s = s)
 }
 
@@ -80,8 +101,8 @@ check("cli success", r$status == 0)
 check("exact columns", identical(names(o), COLS))
 check("one row", nrow(o) == 1L && length(readLines(r$out)) == 2L)
 check("estimate matches oracle", near(as.numeric(o$estimate), orc$est))
-check("HC3 se matches oracle", near(as.numeric(o$se), orc$se))
-check("df", as.numeric(o$df) == 10)
+check("HC2 se matches oracle", near(as.numeric(o$se), orc$se))
+check("df", near(as.numeric(o$df), 10))
 check("p matches oracle", near(as.numeric(o$p_value), orc$p))
 q <- qt(0.975, 10)
 check("ci", near(as.numeric(o$ci_low), orc$est - q * orc$se) &&
@@ -93,9 +114,9 @@ check("direction: positive effect detected", as.numeric(o$estimate) > 0 &&
         as.numeric(o$ci_low) > 0)
 dm <- mean(orc$s[x$grp == "case"]) - mean(orc$s[x$grp == "control"])
 check("no-cov estimate = mean difference", near(as.numeric(o$estimate), dm))
-# No covariates: h = 1/n_g, so HC3 variance = sum_g var_g / (n_g - 1).
+# No covariates: h = 1/n_g, so HC2 variance = sum_g var_g / n_g.
 v <- tapply(orc$s, x$grp, var); ng <- table(x$grp)
-check("no-cov HC3 closed form", near(as.numeric(o$se), sqrt(sum(v / (ng - 1)))))
+check("no-cov HC2 closed form", near(as.numeric(o$se), sqrt(sum(v / ng))))
 
 # 2. Negative direction and imbalance, covariates.
 x2 <- mk(n_case = 4, n_ctrl = 9, k = 2, effect = -1, seed = 3)
@@ -103,7 +124,7 @@ r2 <- run_cli(write_in(x2)); o2 <- read_out(r2$out); orc2 <- oracle(x2)
 check("imbalanced+cov success", r2$status == 0)
 check("imbalanced estimate", near(as.numeric(o2$estimate), orc2$est))
 check("imbalanced se", near(as.numeric(o2$se), orc2$se))
-check("imbalanced df", as.numeric(o2$df) == 13 - 4)
+check("imbalanced df", near(as.numeric(o2$df), orc2$df) && orc2$df < 13 - 4)
 check("negative sign", as.numeric(o2$estimate) < 0)
 
 # 3. Confounding: covariate equal to group -> rank deficient.

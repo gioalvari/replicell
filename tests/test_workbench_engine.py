@@ -174,7 +174,7 @@ def test_verdicts(expected: str, row: str, verdict: str) -> None:
         f"{HEADER}\n{GOOD.replace('0.5', 'nan', 1)}\n",
         f"{HEADER}\n{GOOD.replace('0.5', 'Inf', 1)}\n",
         f"{HEADER}\n{GOOD.replace('\t0.1\t', '\t0\t', 1)}\n",
-        f"{HEADER}\n{GOOD.replace('\t10\t', '\t9\t', 1)}\n",
+        f"{HEADER}\n{GOOD.replace('\t10\t', '\t0\t', 1)}\n",
         f"{HEADER}\n{GOOD.replace('\t10\t', '\t10.5\t', 1)}\n",
         f"{HEADER}\n{GOOD.replace('0.28', '0.9')}\n",
         f"{HEADER}\n{GOOD.replace('0.0005', '1.5')}\n",

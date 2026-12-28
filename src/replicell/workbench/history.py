@@ -133,7 +133,7 @@ def valid_new_fit(f: object, audit: Rec) -> bool:
     primary = {k: f[k] for k in FIT_KEYS}
     return (
         valid_fit(primary)
-        and primary["df"] == audit["df"]
+        and primary["df"] <= audit["df"] + 1e-6
         and check_robustness(f["robustness"], audit, f["estimate"])
         and valid_diagnostics(f["diagnostics"])
     )

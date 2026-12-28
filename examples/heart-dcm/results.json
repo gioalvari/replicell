@@ -4,24 +4,24 @@
     "n_control": 12,
     "n_up": 408,
     "n_down": 279,
-    "estimate": 1.2612254058449477,
-    "se": 0.14497353575519553,
-    "ci_low": 0.9703147235032882,
-    "ci_high": 1.5521360881866073,
-    "df": 52,
-    "p_value": 1.01514511735823e-11,
+    "estimate": 1.2654595720137398,
+    "se": 0.1367085902136417,
+    "ci_low": 0.9774280627567888,
+    "ci_high": 1.5534910812706908,
+    "df": 17.314363402634665,
+    "p_value": 4.0516040948448596e-08,
     "verdict": "supported",
     "diagnostics": {
-      "version": 1,
+      "version": 2,
       "specificity": {
         "status": "ok",
         "call": "specific",
         "n_sets": 2000,
         "p_value": 0.0004997501249375312,
-        "null_mean": -0.004017996859847628,
-        "null_low": -0.06019440487673201,
-        "null_high": 0.05354819541244769,
-        "null_supported_rate": 0.105
+        "null_mean": 0.00021616930894464956,
+        "null_low": -0.05596023870793975,
+        "null_high": 0.05778236158123995,
+        "null_supported_rate": 0.1375
       },
       "balance": {
         "depth": {
@@ -32,9 +32,9 @@
           "flag": false,
           "adjusted": {
             "status": "ok",
-            "estimate": 1.2566470111044594,
-            "ci_low": 0.9629788544588369,
-            "ci_high": 1.550315167750082
+            "estimate": 1.26211679667318,
+            "ci_low": 0.9731212696097905,
+            "ci_high": 1.5511123237365698
           }
         },
         "cells": {
@@ -45,38 +45,38 @@
           "flag": false,
           "adjusted": {
             "status": "ok",
-            "estimate": 1.2601936495320298,
-            "ci_low": 0.9673923734494327,
-            "ci_high": 1.552994925614627
+            "estimate": 1.2649769444451986,
+            "ci_low": 0.9769971230182746,
+            "ci_high": 1.5529567658721226
           }
         }
       }
     },
-    "protocol_sha256": "39a459f8f57f65eae60b973e4467afe707aff044452ad327f2aa7d7264db5b24"
+    "protocol_sha256": "b399a1f60c114a8b2fc1b523893dcc9f7fe567bb93bfa4308d801719e71f933b"
   },
   "fibroblast-specific genes": {
     "n_case": 44,
     "n_control": 12,
     "n_up": 113,
     "n_down": 101,
-    "estimate": 1.1461772273986823,
-    "se": 0.14622066854847182,
-    "ci_low": 0.8527639900219073,
-    "ci_high": 1.4395904647754574,
-    "df": 52,
-    "p_value": 2.2914347797717132e-10,
+    "estimate": 1.1598109970083137,
+    "se": 0.1369865302857573,
+    "ci_low": 0.8711938954463778,
+    "ci_high": 1.4484280985702496,
+    "df": 17.314363402634665,
+    "p_value": 1.4559375709914814e-07,
     "verdict": "supported",
     "diagnostics": {
-      "version": 1,
+      "version": 2,
       "specificity": {
         "status": "ok",
         "call": "specific",
         "n_sets": 2000,
         "p_value": 0.0004997501249375312,
-        "null_mean": -0.01660196870987953,
-        "null_low": -0.1175932273250998,
-        "null_high": 0.08327616373407631,
-        "null_supported_rate": 0.062
+        "null_mean": -0.002968199100247782,
+        "null_low": -0.10395945771546806,
+        "null_high": 0.09690993334370807,
+        "null_supported_rate": 0.1095
       },
       "balance": {
         "depth": {
@@ -87,9 +87,9 @@
           "flag": false,
           "adjusted": {
             "status": "ok",
-            "estimate": 1.138088674856293,
-            "ci_low": 0.8383064843395178,
-            "ci_high": 1.4378708653730683
+            "estimate": 1.1534689112140044,
+            "ci_low": 0.8603740385763794,
+            "ci_high": 1.4465637838516294
           }
         },
         "cells": {
@@ -100,38 +100,38 @@
           "flag": false,
           "adjusted": {
             "status": "ok",
-            "estimate": 1.1425588404201488,
-            "ci_low": 0.8449006175187848,
-            "ci_high": 1.4402170633215128
+            "estimate": 1.1569819237025651,
+            "ci_low": 0.8667008011553482,
+            "ci_high": 1.4472630462497822
           }
         }
       }
     },
-    "protocol_sha256": "0e9feec885423fef59af8a644bb07083b7aa14aca7e457ab0fae42c7a21d61a6"
+    "protocol_sha256": "f55d1a8d1cd67e5a83c678bfb80c2e54e37a5acb519aad90a350dd311eb83587"
   },
   "without American donors": {
     "n_case": 39,
     "n_control": 12,
     "n_up": 408,
     "n_down": 279,
-    "estimate": 1.2119892435658979,
-    "se": 0.13803157962590618,
-    "ci_low": 0.9343055226583463,
-    "ci_high": 1.4896729644734494,
-    "df": 47,
-    "p_value": 1.7887717384668042e-11,
+    "estimate": 1.217887589317316,
+    "se": 0.12994076021472387,
+    "ci_low": 0.9449583181842849,
+    "ci_high": 1.4908168604503471,
+    "df": 18.061056088273318,
+    "p_value": 2.3265327253891183e-08,
     "verdict": "supported",
     "diagnostics": {
-      "version": 1,
+      "version": 2,
       "specificity": {
         "status": "ok",
         "call": "specific",
         "n_sets": 2000,
         "p_value": 0.0004997501249375312,
-        "null_mean": -0.006110690450437583,
-        "null_low": -0.06277616510503076,
-        "null_high": 0.050480513289213394,
-        "null_supported_rate": 0.0885
+        "null_mean": -0.00021234469902026718,
+        "null_low": -0.05687781935361344,
+        "null_high": 0.05637885904063073,
+        "null_supported_rate": 0.134
       },
       "balance": {
         "depth": {
@@ -142,9 +142,9 @@
           "flag": false,
           "adjusted": {
             "status": "ok",
-            "estimate": 1.2143712314170712,
-            "ci_low": 0.9183151242247867,
-            "ci_high": 1.5104273386093556
+            "estimate": 1.2214099660075564,
+            "ci_low": 0.9327237597819151,
+            "ci_high": 1.5100961722331976
           }
         },
         "cells": {
@@ -155,38 +155,38 @@
           "flag": false,
           "adjusted": {
             "status": "ok",
-            "estimate": 1.217491765669796,
-            "ci_low": 0.9279887150573618,
-            "ci_high": 1.50699481628223
+            "estimate": 1.224301220319678,
+            "ci_low": 0.9422860135129014,
+            "ci_high": 1.5063164271264544
           }
         }
       }
     },
-    "protocol_sha256": "b4570e9c7959aa09074b7dec25dff6fc520874b04608d6c5893d3e8219670620"
+    "protocol_sha256": "571002083fbc80250912a257a6640d09ab0e4347bcf30b7a9a8b6040d8a7721d"
   },
   "with children": {
     "n_case": 50,
     "n_control": 12,
     "n_up": 408,
     "n_down": 279,
-    "estimate": 1.260520399373308,
-    "se": 0.140045747481495,
-    "ci_low": 0.980188378059411,
-    "ci_high": 1.5408524206872052,
-    "df": 58,
-    "p_value": 1.322146223685681e-12,
+    "estimate": 1.2653798184718728,
+    "se": 0.13208734294911378,
+    "ci_low": 0.9865498529026255,
+    "ci_high": 1.54420978404112,
+    "df": 16.880757355565592,
+    "p_value": 3.0829721008634316e-08,
     "verdict": "supported",
     "diagnostics": {
-      "version": 1,
+      "version": 2,
       "specificity": {
         "status": "ok",
         "call": "specific",
         "n_sets": 2000,
         "p_value": 0.0004997501249375312,
-        "null_mean": -0.004292944124637535,
-        "null_low": -0.05930486354109945,
-        "null_high": 0.05270763203213267,
-        "null_supported_rate": 0.0965
+        "null_mean": 0.0005664749739270181,
+        "null_low": -0.054445444442534914,
+        "null_high": 0.057567051130697225,
+        "null_supported_rate": 0.1295
       },
       "balance": {
         "depth": {
@@ -197,9 +197,9 @@
           "flag": false,
           "adjusted": {
             "status": "ok",
-            "estimate": 1.2587237085078269,
-            "ci_low": 0.9771914306371418,
-            "ci_high": 1.540255986378512
+            "estimate": 1.2654353926797073,
+            "ci_low": 0.9851417056864834,
+            "ci_high": 1.545729079672931
           }
         },
         "cells": {
@@ -210,38 +210,38 @@
           "flag": false,
           "adjusted": {
             "status": "ok",
-            "estimate": 1.2603880967565257,
-            "ci_low": 0.9774411966249089,
-            "ci_high": 1.5433349968881425
+            "estimate": 1.2656019517089683,
+            "ci_low": 0.9847428805333152,
+            "ci_high": 1.5464610228846214
           }
         }
       }
     },
-    "protocol_sha256": "61189c329ce87e9ff57feb5ad9d804ebb763c08b681f0485318e062e91bd9d62"
+    "protocol_sha256": "862ab52d551bf3c365036959f43fe8716eae721cdc6ce9264346b64118084fd0"
   },
   "no covariates": {
     "n_case": 44,
     "n_control": 12,
     "n_up": 408,
     "n_down": 279,
-    "estimate": 1.259140919134367,
-    "se": 0.13970496260362575,
-    "ci_low": 0.9790493331532708,
-    "ci_high": 1.5392325051154632,
-    "df": 54,
-    "p_value": 2.3709017589015532e-12,
+    "estimate": 1.2631063378113858,
+    "se": 0.13354698445506602,
+    "ci_low": 0.9819415747396536,
+    "ci_high": 1.544271100883118,
+    "df": 17.48547717842333,
+    "p_value": 2.7101555192724146e-08,
     "verdict": "supported",
     "diagnostics": {
-      "version": 1,
+      "version": 2,
       "specificity": {
         "status": "ok",
         "call": "specific",
         "n_sets": 2000,
         "p_value": 0.0004997501249375312,
-        "null_mean": -0.00378768350579191,
-        "null_low": -0.05955601237101885,
-        "null_high": 0.05352949261920826,
-        "null_supported_rate": 0.107
+        "null_mean": 0.00017773517122705504,
+        "null_low": -0.05559059369399988,
+        "null_high": 0.05749491129622723,
+        "null_supported_rate": 0.134
       },
       "balance": {
         "depth": {
@@ -252,9 +252,9 @@
           "flag": false,
           "adjusted": {
             "status": "ok",
-            "estimate": 1.255603262641013,
-            "ci_low": 0.9685849838078626,
-            "ci_high": 1.5426215414741633
+            "estimate": 1.2608842247919159,
+            "ci_low": 0.9750302936280015,
+            "ci_high": 1.5467381559558302
           }
         },
         "cells": {
@@ -265,13 +265,13 @@
           "flag": false,
           "adjusted": {
             "status": "ok",
-            "estimate": 1.2584750567617888,
-            "ci_low": 0.9747833639466871,
-            "ci_high": 1.5421667495768907
+            "estimate": 1.2631496509069806,
+            "ci_low": 0.9804334418088427,
+            "ci_high": 1.5458658600051185
           }
         }
       }
     },
-    "protocol_sha256": "304a5bf02a1684d6092d68202d39cb7c54bf62ddbd3546f5eacbc45e09c5bbf5"
+    "protocol_sha256": "e0569948d428d0584b95bc7fa10a6b08ccdb5763f964f95d3cc408f7570af7e1"
   }
 }

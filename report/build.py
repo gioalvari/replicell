@@ -208,7 +208,45 @@ def power() -> str:
         body,
         "How often a true difference is reported as supported. Genes were changed by "
         "1.0 and 0.5 log2 units; the average score is smaller because weakly "
-        "expressed genes change less on this scale. The heart example measured 1.26.",
+        "expressed genes change less on this scale. The heart example measured 1.27.",
+    )
+
+
+def verdict() -> str:
+    """Table of the old and new verdict on the same repeats."""
+    res = load("validation/verdict/results.json")["scenarios"]
+    groups = {
+        "No true difference: false higher / lower (expected 2.5\\% each)": [
+            ("6 per group", "null-6"),
+            ("6 per group, adjusted for age and sex", "null-6-adjusted"),
+            ("6 against 20, smaller group more variable", "null-6-vs-20-varied"),
+            ("10 per group, 50 against 200 nuclei", "null-50-200"),
+            ("10 per group, 50 against 400 nuclei", "null-50-400"),
+        ],
+        "True difference of 1.0 log2 units per gene: found": [
+            ("4 per group", "effect-1-4"),
+            ("6 per group", "effect-1-6"),
+            ("6 per group, adjusted for age and sex", "effect-1-6-adjusted"),
+            ("10 per group", "effect-1-10"),
+            ("10 per group, 50 against 200 nuclei", "effect-1-50-200"),
+        ],
+    }
+    lines = []
+    for title, rows in groups.items():
+        lines.append(f"\\multicolumn{{3}}{{l}}{{\\textit{{{title}}}}} \\\\")
+        for name, key in rows:
+            keys = ("higher", "lower") if key.startswith("null") else ("higher",)
+            cells = [
+                " / ".join(f"{percent(res[key][v][k][0])}\\%" for k in keys)
+                for v in ("old", "new")
+            ]
+            lines.append(" & ".join([f"\\quad {name}", *cells]) + " \\\\")
+    return (
+        "\\begin{table}[H]\n\\centering\\small\n"
+        "\\caption{Versions 0.8 and 0.9 on the same random splits.}\n"
+        "\\begin{tabular}{lrr}\\toprule\n & Version 0.8 & Version 0.9 "
+        "\\\\\\midrule\n" + "\n".join(lines) + "\n\\bottomrule\\end{tabular}\n"
+        "\\end{table}"
     )
 
 
@@ -289,7 +327,7 @@ def defect() -> str:
 def main() -> None:
     """Fill the text with figures and write the PDF."""
     text = (HERE / "report.md").read_text()
-    for make in (heart, calibration, power, methods, defect):
+    for make in (heart, calibration, power, methods, defect, verdict):
         mark = "{{" + make.__name__ + "}}"
         if text.count(mark) != 1:
             raise SystemExit(f"report.md must contain {mark} once")

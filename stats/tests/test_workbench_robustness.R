@@ -54,25 +54,46 @@ run_cli <- function(dir, rob = TRUE) {
 }
 read_rb <- function(p) read.delim(p, colClasses = "character", na.strings = "NA")
 
-# Independent oracle: DGEList TMM, CPM by hand, OLS + HC3 by hand.
+# Mean of the non-signature genes in each signature gene's expression bin, gene by gene.
+o_control <- function(lc, up, down) {
+  lev <- rowMeans(lc); n <- length(lev); bins <- max(1, min(20, floor(n / 50)))
+  other <- !rownames(lc) %in% c(up, down)
+  repeat {
+    bin <- ceiling(rank(lev, ties.method = "first") * bins / n)
+    ok <- all(sapply(bin[!other], function(b) sum(other & bin == b)) >= 10)
+    if (ok || bins == 1) break
+    bins <- floor(bins / 2)
+  }
+  arm <- function(g) rowMeans(sapply(match(g, rownames(lc)), function(i)
+    colMeans(lc[other & bin == bin[i], , drop = FALSE])))
+  arm(up) - arm(down)
+}
+# Bell-McCaffrey df: the HC2 variance is the quadratic form y'By.
+o_df <- function(X) {
+  P <- X %*% solve(crossprod(X)); H <- P %*% t(X); M <- diag(nrow(X)) - H
+  B <- M %*% diag(P[, 2]^2 / (1 - diag(H))) %*% M
+  sum(diag(B))^2 / sum(diag(B %*% B))
+}
+# Independent oracle: DGEList TMM, CPM by hand, OLS + HC2 by hand.
 o_score <- function(m, up, down) {
   keep <- rowSums(m) > 0
   y <- edgeR::normLibSizes(edgeR::DGEList(m[keep, ], lib.size = colSums(m)))
   eff <- y$samples$lib.size * y$samples$norm.factors
   pc <- 2 * eff / mean(eff)
   lc <- log2(t((t(m) + pc) / (eff + 2 * pc)) * 1e6)
-  colMeans(lc[up, , drop = FALSE]) - colMeans(lc[down, , drop = FALSE])
+  colMeans(lc[up, , drop = FALSE]) - colMeans(lc[down, , drop = FALSE]) -
+    o_control(lc, up, down)
 }
 o_fit <- function(s, X) {
   XtXi <- solve(crossprod(X)); b <- XtXi %*% crossprod(X, s)
   e <- as.numeric(s - X %*% b); h <- rowSums((X %*% XtXi) * X)
-  V <- XtXi %*% crossprod(X * (e / (1 - h))) %*% XtXi
-  df <- nrow(X) - ncol(X); q <- qt(0.975, df); se <- sqrt(V[2, 2])
+  V <- XtXi %*% crossprod(X * (e / sqrt(1 - h))) %*% XtXi
+  df <- o_df(X); q <- qt(0.975, df); se <- sqrt(V[2, 2])
   c(b[2], b[2] - q * se, b[2] + q * se)
 }
 o_design <- function(x) cbind(1, as.numeric(x$grp == "case"), x$cov)
 o_planning <- function(X) {
-  s <- sqrt(solve(crossprod(X))[2, 2]); df <- nrow(X) - ncol(X); q <- qt(0.975, df)
+  s <- sqrt(solve(crossprod(X))[2, 2]); df <- o_df(X); q <- qt(0.975, df)
   pw <- function(d) 1 - pt(q, df, d / s) + pt(-q, df, d / s)
   list(pw = pw, p = sapply(c(.2, .5, .8), pw))
 }

@@ -65,8 +65,8 @@ export function ResultView({ run, headingLevel = 2, projectLabel }: { run: Run; 
         <dl className="facts" data-testid="result-figures">
           <dt>Estimate</dt><dd>{fmt(run.estimate)}</dd>
           <dt>95% CI</dt><dd>{fmt(run.ci_low)} to {fmt(run.ci_high)}</dd>
-          <dt>Standard error (HC3)</dt><dd>{fmt(run.se)}</dd>
-          <dt>p (two-sided, df {fmt(run.df, 0)})</dt><dd>{fmtP(run.p_value)}</dd>
+          <dt>Standard error (robust)</dt><dd>{fmt(run.se)}</dd>
+          <dt>p (two-sided, df {fmt(run.df, 1)})</dt><dd>{fmtP(run.p_value)}</dd>
           <dt>Donors</dt><dd>{run.n_case} case / {run.n_control} control</dd>
           <dt>Signature genes used</dt><dd>{mapped} of {run.signature_total} ({run.n_up} up, {run.n_down} down)</dd>
           <dt>Adjustment</dt><dd>{run.covariates.length ? run.covariates.join(", ") : "None"}</dd>
@@ -92,7 +92,7 @@ export function ResultView({ run, headingLevel = 2, projectLabel }: { run: Run; 
       <section className="provenance" aria-label="Method and provenance">
         <h4>Method and provenance</h4>
         <dl className="facts facts--compact">
-          <dt>Method</dt><dd>TMM log₂ CPM (prior 2); score = mean(up) − mean(down); OLS with intercept, group and adjustment terms; HC3 standard errors; residual t df.</dd>
+          <dt>Method</dt><dd>TMM log₂ CPM (prior 2); score = mean(up) − mean(down), minus the same difference in background genes of similar expression; linear model with group and adjustment terms; HC2 standard errors with Satterthwaite df. Runs saved before v0.9 did not subtract background genes and used HC3.</dd>
           <dt>Protocol SHA-256</dt><dd className="mono">{run.protocol_sha256}</dd>
           <dt>Run ID</dt><dd className="mono">{run.id}</dd>
           <dt>Software</dt><dd>R {run.r_version} · edgeR {run.edger_version} · sandwich {run.sandwich_version}</dd>

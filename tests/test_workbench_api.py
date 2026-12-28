@@ -210,7 +210,7 @@ def test_engine_failures(env: dict) -> None:
     )
     env["fit"] = dict(FIT, ci_low=0.9)
     assert _post(env, "/api/run", body).status_code == 503
-    env["fit"] = dict(FIT, df=6)
+    env["fit"] = dict(FIT, df=FIT["df"] + 1)
     assert _post(env, "/api/run", body).status_code == 503
     for bad in (
         PRIMARY,  # legacy-shaped new fit: robustness required

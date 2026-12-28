@@ -86,7 +86,7 @@ function SpecificationForest({ run, rob }: { run: Run; rob: Robustness }) {
   return (
     <div className="rb-block" data-testid="rb-spec">
       <h4>Alternative specifications</h4>
-      <p className="small">Same donors, normalisation, HC3 errors and t intervals as the primary. These show how much the estimate depends on the adjustment terms. They do not replace the primary result and carry no verdict.</p>
+      <p className="small">Same donors, normalisation, robust errors and t intervals as the primary. These show how much the estimate depends on the adjustment terms. They do not replace the primary result and carry no verdict.</p>
       <ul className="rb-forest" aria-label="Specification estimates; use arrow keys to move, select for details">
         {rows.map((r, i) => (
           <li key={r.key}>
@@ -187,7 +187,7 @@ function PlanningView({ rob }: { rob: Robustness }) {
         ))}
       </ul>
       <p className="small">
-        Planning values from the design only (group sizes and adjustment terms), not from the observed effect. Two-sided α = 0.05, noncentral t with the residual df, homoskedastic Gaussian errors. HC3 intervals are not covered by this calculation. The 80% reference is marked on each bar.
+        Planning values from the design only (group sizes and adjustment terms), not from the observed effect. Two-sided α = 0.05, noncentral t with the df of the analysis, homoskedastic Gaussian errors. HC3 intervals are not covered by this calculation. The 80% reference is marked on each bar.
       </p>
     </div>
   );

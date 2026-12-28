@@ -1,5 +1,8 @@
 # Replicell against existing methods
 
+> **About version 0.8.** Version 0.9 changed the verdict: see [verdict](../verdict/README.md).
+> To repeat the numbers below, run the scripts at commit `2e9a0a4`.
+
 **Testing single nuclei gave false alarms in more than 90% of comparisons. Replicell
 kept them at or near 5% and found more true differences than two other donor-level
 methods. An ordinary *t* test on Replicell's own score found slightly more, but

@@ -18,7 +18,7 @@ Research use only: it is not a diagnostic tool.
 
 - **Cells are not independent patients.** Thousands of cells from ten people are
   still ten people. Treating cells as replicates makes weak results look certain.
-- **A small p-value is not enough.** In our [diabetes data](docs/t2d-case-study.md), about 17% of random
+- **A small p-value is not enough.** In our [diabetes data](docs/t2d-case-study.md), about 11% of random
   gene sets would also have passed the main test.
 - **Groups can differ for technical reasons,** such as fewer cells or less
   sequencing in patients than in controls.
@@ -32,9 +32,10 @@ Research use only: it is not a diagnostic tool.
    Counts can come from `.h5ad` files or CSV/TSV tables.
 2. **One profile per donor.** Cells are summed, so each person counts once.
 3. **One score per donor.** After normalisation (edgeR TMM, log2 CPM), the score
-   is the mean of the up genes minus the mean of the down genes.
+   is the mean of the up genes minus the mean of the down genes, relative to other
+   genes of similar expression. This cancels shifts caused by uneven cells or reads.
 4. **Comparison.** A linear model compares cases with controls, adjusted for the
-   covariates, with robust (HC3) 95% confidence intervals.
+   covariates, with robust 95% confidence intervals.
 5. **Audit first.** The inputs are checked and locked before the result is
    shown. If they change, the audit must be repeated.
 
@@ -62,9 +63,9 @@ other people ([Reichart et al. 2022](https://doi.org/10.1126/science.abo1984):
 
 | | Result |
 |---|---|
-| Score difference, patients minus controls | **1.26** (95% CI 0.97 to 1.55): supported |
+| Score difference, patients minus controls | **1.27** (95% CI 0.98 to 1.55): supported |
 | Random gene sets reaching the signature | 0 of 2,000 |
-| Only genes not shared with other cell types | 1.15 (95% CI 0.85 to 1.44) |
+| Only genes not shared with other cell types | 1.16 (95% CI 0.87 to 1.45) |
 | Median cells per donor | 653 in patients, 623 in controls |
 
 The rules were [published](examples/heart-dcm/PROTOCOL.md) before the result was
@@ -126,14 +127,17 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
   not overlap. You must confirm it.
 - The random-set check resamples genes, not people, so it is descriptive.
 - With few donors it misses many real differences. In
-  [our simulation](validation/calibration/README.md) on real heart donors, false
-  alarms stayed below 5%, but with 6 donors per group a clear difference was found
-  only 35% of the time. "Inconclusive" does not mean "not replicated".
-- It is slightly too cautious: an ordinary *t* test on the same score finds a few more
-  differences. In [our comparison](validation/methods/README.md) with existing methods,
-  testing single cells instead of donors gave false alarms more than 90% of the time.
-- With very uneven cell numbers, the verdict between different people can lean one way:
-  it wrongly put the group with fewer cells lower 4.5% of the time instead of 2.5%.
+  [our simulations](validation/verdict/README.md) on real heart donors, false alarms
+  were 3% to 5%, but with 6 donors per group, adjusting for age and sex, a clear
+  difference was found only 44% of the time. "Inconclusive" does not mean "not
+  replicated".
+- With extremely uneven cell numbers (50 against 400 per donor) the verdict still leans
+  slightly: it wrongly put the group with fewer cells lower 3.3% of the time instead of
+  2.5%. Version 0.9 reduced this error and made the verdict less cautious, so estimates
+  differ slightly from older versions.
+- These error rates come from one tissue and the same 44 people.
+- For comparison, testing single cells instead of donors gave false alarms
+  [more than 90% of the time](validation/methods/README.md).
 - Uneven numbers of cells used to cause false alarms in the random-set check and in
   paired verdicts. Version 0.8 corrects this; in
   [our simulations](validation/random-sets/README.md) the paired verdict is now wrong

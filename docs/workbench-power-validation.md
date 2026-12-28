@@ -1,5 +1,8 @@
 # Workbench power planning — prospective simulation check
 
+**Historical record of versions 0.3 to 0.8**, which used HC3. Since 0.9 the analysis uses
+HC2 with Satterthwaite degrees of freedom, and planning uses the same degrees of freedom.
+
 Replicell v0.3. Script: `stats/validate_workbench_power.R`. Run:
 
 ```
