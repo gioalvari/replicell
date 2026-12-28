@@ -1,7 +1,7 @@
 """Shared contract-valid diagnostics object and its engine sidecar text."""
 
 DIAG = {
-    "version": 1,
+    "version": 2,
     "specificity": {
         "status": "ok",
         "call": "specific",

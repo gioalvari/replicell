@@ -29,7 +29,7 @@ import numpy as np
 __all__ = ["METHOD_VERSION", "Prepared", "prepare"]
 
 METHOD_VERSION = (
-    "replicell-workbench-0.7/score-tmm-logcpm2-ols-hc3/robustness-1/diagnostics-1"
+    "replicell-workbench-0.8/score-tmm-logcpm2-ols-hc3/robustness-1/diagnostics-2"
 )
 
 MAX_TEXT_BYTES = 32 * 1024 * 1024

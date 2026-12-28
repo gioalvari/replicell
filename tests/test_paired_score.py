@@ -280,6 +280,9 @@ cat(sprintf("%.15g", c(unname(tt$estimate), tt$stderr, tt$conf.int, tt$p.value,
 def test_matches_independent_r_reference(tmp_path: Path) -> None:
     smp = _samples(8, 0.15, seed=5)
     ids = list(smp)
+    for p in {i[:5] for i in ids}:  # equal depth in each pair: nothing is thinned
+        a, b = sorted((smp[f"{p}_case"], smp[f"{p}_control"]), key=sum)
+        a[-1] += sum(b) - sum(a)
     csv = tmp_path / "c.csv"
     csv.write_text(
         "gene,"
@@ -312,3 +315,47 @@ def test_matches_independent_r_reference(tmp_path: Path) -> None:
         r["loo_max"],
     ]
     assert got == pytest.approx(ref, rel=1e-10, abs=1e-12)
+
+
+EQUALISE_CHECK = r"""
+invisible(lapply(parse(file.path(Sys.getenv("STATS"), "paired_score.R")), function(e)
+  if (length(e) == 3L && as.character(e[[2]])[1] %in% c("PR_THIN_SEED", "pr_equalise"))
+    eval(e, globalenv())))
+set.seed(1)
+m <- matrix(rpois(4000 * 6, rep(c(20, 20, 20, 80, 5, 20), each = 4000)), 4000,
+            dimnames = list(paste0("g", 1:4000), NULL))
+e <- pr_equalise(m, 1:3, 4:6)
+same <- which(colSums(m) == colSums(e))
+low <- vapply(1:3, function(i) c(i, i + 3)[which.min(colSums(m)[c(i, i + 3)])], 1)
+stopifnot(all(e <= m), identical(m[, low], e[, low]), all(low %in% same),
+          abs(log(colSums(e)[1:3] / colSums(e)[4:6])) < 0.03)
+o <- sample(4000)
+stopifnot(identical(pr_equalise(m[o, ], 1:3, 4:6), e[o, ]))
+"""
+
+
+@needs_r
+def test_reads_are_equalised_within_pairs() -> None:
+    env = {"PATH": "/usr/bin:/bin", "STATS": str(ps.stats_dir())}
+    proc = subprocess.run(  # noqa: S603
+        [RSCRIPT, "--vanilla", "-e", EQUALISE_CHECK],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+
+
+@needs_r
+def test_uneven_pairs_have_no_random_set_check() -> None:
+    smp = _samples(8, 1.0)
+    for name, col in smp.items():
+        if name.endswith("control"):
+            col[:] = [4 * v for v in col]
+    r = ps.fit_pairs(_study(smp), rscript=Path(RSCRIPT))
+    assert r["verdict"] == "supported"
+    assert r["diagnostics"]["balance"]["depth"]["flag"]
+    assert r["diagnostics"]["balance"]["depth"]["ratio"] < 0.3
+    assert r["diagnostics"]["specificity"]["call"] == "unavailable"

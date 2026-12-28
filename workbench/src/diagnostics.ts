@@ -24,7 +24,7 @@ export interface BalanceItem {
   adjusted: Adjusted;
 }
 export interface Diagnostics {
-  version: 1;
+  version: 1 | 2;
   specificity: Specificity;
   balance: { depth: BalanceItem | null; cells: BalanceItem | null };
 }
@@ -74,12 +74,12 @@ function item(x: unknown): BalanceItem | null | undefined {
 
 /** Strictly validated diagnostics, or null when malformed. */
 export function parseDiagnostics(x: unknown): Diagnostics | null {
-  if (!rec(x) || x.version !== 1 || !rec(x.balance)) return null;
+  if (!rec(x) || (x.version !== 1 && x.version !== 2) || !rec(x.balance)) return null;
   const s = spec(x.specificity);
   const depth = item(x.balance.depth);
   const cells = item(x.balance.cells);
   if (!s || depth === undefined || cells === undefined) return null;
-  return { version: 1, specificity: s, balance: { depth, cells } };
+  return { version: x.version, specificity: s, balance: { depth, cells } };
 }
 
 /** For saved runs: absent is fine (legacy), present must be valid. */

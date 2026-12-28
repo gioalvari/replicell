@@ -13,6 +13,7 @@ WB_NULL_BINS <- 20L
 WB_NULL_BIN_GENES <- 50L
 WB_NULL_SEED <- 20261223L
 WB_LOW_CELLS <- 50
+WB_RATIO_FLAG <- 1.5 # as RATIO_FLAG in src/replicell/workbench/diagnostics.py
 
 # Row indices of matched sets: list(up = genes x sets, down = genes x sets),
 # or NULL when a bin cannot supply twice the genes it needs.
@@ -53,10 +54,18 @@ wb_fit_many <- function(Y, X) {
        se = sqrt(drop(crossprod(E^2, (a / (1 - h))^2))))
 }
 
+wb_no_specificity <- function()
+  list(status = "unavailable", n_sets = WB_NULL_SETS, ge = NA, le = NA,
+       mean = NA, low = NA, high = NA, pos = NA, neg = NA)
+
+wb_uneven <- function(b) {
+  ratio <- b$case / b$control
+  ratio >= WB_RATIO_FLAG || ratio <= 1 / WB_RATIO_FLAG || (!is.null(b$low) && b$low > 0)
+}
+
 # fit_many: function(score matrix samples x sets) -> list(estimate, se).
 wb_specificity <- function(d, fit_many, df, primary) {
-  out <- list(status = "unavailable", n_sets = WB_NULL_SETS, ge = NA, le = NA,
-              mean = NA, low = NA, high = NA, pos = NA, neg = NA)
+  out <- wb_no_specificity()
   lc <- signature_logcpm(d$counts)
   iu <- match(d$up, rownames(lc)); id <- match(d$down, rownames(lc))
   score <- function(u, v) colMeans(lc[u, , drop = FALSE]) - colMeans(lc[v, , drop = FALSE])
@@ -70,12 +79,17 @@ wb_specificity <- function(d, fit_many, df, primary) {
               numeric(ncol(lc)))
   f <- fit_many(Y)
   if (any(!is.finite(f$estimate)) || any(!is.finite(f$se)) || any(f$se <= 0)) return(out)
-  t0 <- primary$estimate / primary$se
+  # Uneven cells or depth shift every set alike, and random sets have much
+  # smaller SEs than a real signature. Without removing that shared shift the
+  # comparison gives false alarms (validation/random-sets/README.md).
+  shift <- mean(f$estimate)
+  t0 <- (primary$estimate - shift) / primary$se
+  tc <- (f$estimate - shift) / f$se
   tt <- f$estimate / f$se
   q <- stats::qt(0.975, df)
   ci <- unname(stats::quantile(f$estimate, c(0.025, 0.975)))
-  list(status = "ok", n_sets = WB_NULL_SETS, ge = sum(tt >= t0), le = sum(tt <= t0),
-       mean = mean(f$estimate), low = ci[1], high = ci[2],
+  list(status = "ok", n_sets = WB_NULL_SETS, ge = sum(tc >= t0), le = sum(tc <= t0),
+       mean = shift, low = ci[1], high = ci[2],
        pos = sum(tt > q), neg = sum(tt < -q))
 }
 
@@ -104,13 +118,17 @@ wb_balance <- function(v, case, score, X) {
        ci_high = if (is.null(f)) NA else f$ci_high)
 }
 
-wb_diagnostics_lines <- function(d, dir, fit_many, df, primary, X) {
+# raw: counts before the paired engine equalised depth; balance describes these.
+wb_diagnostics_lines <- function(d, dir, fit_many, df, primary, X, raw = d$counts) {
   sp <- wb_specificity(d, fit_many, df, primary)
   score <- unname(signature_score(d$counts, d$up, d$down))
   cells <- wb_cells(dir, colnames(d$counts))
   parts <- list(specificity = sp,
-                depth = wb_balance(unname(colSums(d$counts)), d$case, score, X))
+                depth = wb_balance(unname(colSums(raw)), d$case, score, X))
   if (!is.null(cells)) parts$cells <- wb_balance(cells, d$case, score, X)
+  # In pairs the comparison with random sets stays unreliable when uneven.
+  if (is.null(X) && any(vapply(parts[-1], wb_uneven, NA)))
+    parts$specificity <- wb_no_specificity()
   fmt <- function(v) if (is.character(v)) v else if (is.na(v)) "NA" else sprintf("%.17g", v)
   unlist(lapply(names(parts), function(p)
     paste0(p, ".", names(parts[[p]]), "\t", vapply(parts[[p]], fmt, ""))))

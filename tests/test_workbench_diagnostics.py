@@ -1,4 +1,4 @@
-"""Tests of the v0.7 diagnostics: parser, contract and the real R engine."""
+"""Tests of the diagnostics: parser, contract and the real R engine."""
 
 from __future__ import annotations
 
@@ -53,6 +53,11 @@ def test_parse_rejects_missing_cells_and_duplicates() -> None:
         parse_diagnostics(sidecar(), "positive", cells=True)
     with pytest.raises(ValueError, match="invalid diagnostics"):
         parse_diagnostics(sidecar() + "depth.low\t0\n", "positive", cells=False)
+
+
+def test_saved_runs_of_the_first_version_stay_readable() -> None:
+    assert valid_diagnostics(DIAG | {"version": 1})
+    assert not valid_diagnostics(DIAG | {"version": 3})
 
 
 def test_contract_consistency() -> None:
@@ -174,6 +179,18 @@ for (j in 1:50) stopifnot(
   identical(sort(bin[s$up[, j]]), sort(bin[up])),
   identical(sort(bin[s$down[, j]]), sort(bin[down])))
 stopifnot(is.null(wb_null_sets(runif(60), 1:15, 16:30, 5L)))
+# A shift shared by the signature and every random set must not change the tails.
+m <- matrix(rpois(600 * 12, 100), 600)
+dimnames(m) <- list(paste0("g", 1:600), letters[1:12])
+d <- list(counts = m, up = paste0("g", 1:10), down = paste0("g", 11:20))
+X <- cbind("(Intercept)" = 1, case = rep(0:1, each = 6))
+sc <- signature_score(m, d$up, d$down)
+tails <- function(by) {
+  fit <- function(Y) { f <- wb_fit_many(Y, X); f$estimate <- f$estimate + by; f }
+  unlist(wb_specificity(d, fit, 10, fit(cbind(sc)))[c("ge", "le", "mean")])
+}
+a <- tails(0); b <- tails(0.5)
+stopifnot(a[1:2] == b[1:2], abs(b[3] - a[3] - 0.5) < 1e-12)
 """
 
 

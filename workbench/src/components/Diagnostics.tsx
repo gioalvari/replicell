@@ -86,10 +86,18 @@ function NullPlot({ spec, estimate, expected }: { spec: Specificity; estimate: n
   );
 }
 
-function SpecSection({ spec, estimate, expected }: { spec: Specificity; estimate: number | null; expected: Expected }) {
+function SpecSection({ diag, estimate, expected }: { diag: Diag; estimate: number | null; expected: Expected }) {
+  const spec = diag.specificity;
+  const uneven = diag.balance.depth?.flag || diag.balance.cells?.flag;
   return (
     <div className="diag__block" data-testid="specificity">
       <h4>Compared with random gene sets</h4>
+      {diag.version === 1 && uneven && spec.status === "ok" && (
+        <p className="notice notice--warn" role="note" data-testid="specificity-old">
+          <strong>Do not rely on this check.</strong> This run was made with version 0.7, which gives false alarms when the groups
+          have different numbers of cells or reads. Run the analysis again to get the corrected check.
+        </p>
+      )}
       {spec.status === "unavailable" ? (
         <p className="small">Not enough measured genes outside the signature at matching expression levels to draw fair random sets, so this check was not run.</p>
       ) : (
@@ -105,6 +113,7 @@ function SpecSection({ spec, estimate, expected }: { spec: Specificity; estimate
       )}
       <p className="small diag__caveat">
         Each random set has the same number of up and down genes, matched on average expression, and goes through the same model.
+        {diag.version === 2 && " The average shift of the random sets is subtracted before comparing."}
         This resamples genes, not people: random genes move together less than a real gene programme, so the p-value can be too small.
         Read it as a descriptive check, not a second test.
       </p>
@@ -179,7 +188,7 @@ export function DiagnosticsPanel({ diag, estimate, expected, paired = false, hea
       <H className="diag__title">Specificity and balance checks</H>
       <p className="small diag__lede">These checks do not change the estimate, interval or verdict above.</p>
       <div className="diag__grid">
-        <SpecSection spec={diag.specificity} estimate={estimate} expected={expected} />
+        <SpecSection diag={diag} estimate={estimate} expected={expected} />
         <div className="diag__block">
           <h4>Cells and depth per {paired ? "sample" : "donor"}</h4>
           <BalanceRow item={diag.balance.cells} kind="cells" paired={paired} />
@@ -230,7 +239,7 @@ export function CohortDiagnostics({ studies, expected }: { studies: CohortDiagRo
                 <details className="diag__more">
                   <summary>Details for {s.label}</summary>
                   <div className="diag__grid">
-                    <SpecSection spec={d.specificity} estimate={s.estimate} expected={expected} />
+                    <SpecSection diag={d} estimate={s.estimate} expected={expected} />
                     <div className="diag__block">
                       <h4>Cells and depth per donor</h4>
                       <BalanceRow item={d.balance.cells} kind="cells" paired={false} />
