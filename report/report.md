@@ -11,8 +11,10 @@ abstract: |
   from one study was supported in a second one (44 patients, 12 controls; difference
   1.26 log2 units, 95% interval 0.97 to 1.55). We then measured how often the method
   errs, by splitting 44 real patients at random. The interval excluded zero in 2% to
-  4% of comparisons with no true difference, against an expected 5%. With six donors
-  per group, however, it found a clear difference only 35% of the time. The same
+  5% of comparisons with no true difference, against an expected 5%. With six donors
+  per group, however, it found a clear difference only 35% of the time. On the same
+  patients, a common test on single nuclei gave false alarms in more than 90% of
+  comparisons. The
   simulations exposed two defects when cell numbers differ between groups: false
   alarms reached 42% in a secondary check and 21% in the verdict for paired samples.
   Version 0.8 brings the tested rates to 6.8% or less. All error rates come
@@ -128,17 +130,48 @@ there was a true difference, the intervals contained the average estimate in 96%
 almost every result that was wrongly "supported" also passed it. It answers a
 different question: whether these genes stand out from others.
 
+# Compared with existing methods
+
+We ran other methods on the same kind of random splits, again under a protocol fixed
+beforehand, and without adjusting for age and sex. Five methods ask whether the groups
+differ: Replicell; an ordinary *t* test on its score; scanpy's per-nucleus gene score,
+which follows Tirosh et al. [-@Tirosh_2016], tested across nuclei or averaged per donor;
+and `fry` from limma [@Ritchie_2015]. Three ask whether these genes stand out from
+others: the random-gene check and two settings of `camera` [@Wu_2012].
+
+{{methods}}
+
+**Testing nuclei as if they were people fails** (Table 2). It raised false alarms in more
+than 90% of comparisons, and once all methods were set to the same false-alarm rate it
+was also the worst at finding true differences. `camera` with its default setting had a
+similar problem, because the default assumes that genes in a set vary almost
+independently. Estimating the correlation from the data largely solved it.
+
+**Replicell found more than `fry` and the averaged nucleus scores,** but it is slightly too
+cautious: an ordinary *t* test on its own score found 53% of differences instead of 49%,
+with false alarms close to 5%. That test had a small excess (6.3%) with uneven nuclei. We
+have not changed the method; a less cautious interval needs its own test.
+
+**One further weakness appeared.** With 50 against 200 nuclei, Replicell's total was 5.4%,
+but 4.5% was in one direction, where 2.5% is expected: the group with fewer nuclei looked
+lower. The verdict between different people is therefore not immune to the shift
+described in the next section.
+
+The comparison has limits of its own. Every gene changed by the same amount, which suits
+methods that average genes. limma's usual filter kept fewer than half of the signature
+genes. And we wrote both the software and the comparison.
+
 # A defect, and its correction
 
-The last row of Table 1 shows a serious problem. With 50 nuclei per donor in one group
+The last row of Table 1 showed a serious problem in version 0.7. With 50 nuclei per donor in one group
 and 200 in the other, the random-gene check raised a false alarm in 31% of repeats.
 
 **Cause.** With few cells, many genes have zero, one or two reads, and the logarithm
 distorts low counts. This is a known effect: averages of log-transformed values can
 differ between groups that differ only in coverage [@Lun_2018], and no transformation
 fully solves the problem of small counts [@Warton_2017]. Here the shift was
-about 0.04 log2 units with 50 against 200 nuclei, too small to
-matter for a comparison between different people. Two parts of the software were
+about 0.04 log2 units with 50 against 200 nuclei, which has only a small effect on
+a comparison between different people. Two parts of the software were
 nevertheless sensitive to it.
 
 - Random gene sets vary very little between donors, so a tiny shared shift looked
@@ -194,7 +227,7 @@ that passes the first time. Both protocols and both sets of results are public.
 Code, protocols, results and this report are at
 <https://github.com/gioalvari/replicell> (Apache 2.0). One command downloads the
 public heart data and repeats the example. An automated check repeated it on Linux and
-obtained the same results as on macOS. The figures and Table 1 are built directly from
+obtained the same results as on macOS. The figures and tables are built directly from
 the published result files.
 
 AI assistants were used extensively to write the code and to draft this report, under

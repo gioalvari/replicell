@@ -77,7 +77,7 @@ about half as many cells as controls. See
 [docs/t2d-case-study.md](docs/t2d-case-study.md).
 
 For the method, the error rates and a defect we found and corrected, read the
-[technical report](report/replicell-report.pdf) (PDF, 6 pages).
+[technical report](report/replicell-report.pdf) (PDF).
 
 ## Try it with Docker
 
@@ -129,6 +129,11 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
   [our simulation](validation/calibration/README.md) on real heart donors, false
   alarms stayed below 5%, but with 6 donors per group a clear difference was found
   only 35% of the time. "Inconclusive" does not mean "not replicated".
+- It is slightly too cautious: an ordinary *t* test on the same score finds a few more
+  differences. In [our comparison](validation/methods/README.md) with existing methods,
+  testing single cells instead of donors gave false alarms more than 90% of the time.
+- With very uneven cell numbers, the verdict between different people can lean one way:
+  it wrongly put the group with fewer cells lower 4.5% of the time instead of 2.5%.
 - Uneven numbers of cells used to cause false alarms in the random-set check and in
   paired verdicts. Version 0.8 corrects this; in
   [our simulations](validation/random-sets/README.md) the paired verdict is now wrong
