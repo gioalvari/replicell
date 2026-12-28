@@ -60,7 +60,8 @@ is null for two cohorts, else includes `estimate,ci_low,ci_high,i2_percent,
 tau2,pred_low,pred_high` (prediction fields nullable). Single and paired
 both include `estimate,se,ci_low,ci_high,df,p_value,verdict`. Paired adds
 `n_pairs,sign_p_value,loo_min,loo_max,loo_flips` with `result.json` and
-`summary.csv`; inference is a two-sided one-sample t test on paired score
+`summary.csv`. Within each pair, reads are removed at random (fixed seed) from the
+deeper sample until both have the same total. Inference is a two-sided one-sample t test on paired score
 differences; sign test and re-normalised omissions are descriptive.
 
 The outer browser lock is separate from the analysis method's inner digest
