@@ -20,10 +20,10 @@ the five analyses and stops with an error if a result differs from ours.
 
 | Analysis | Patients / controls | Genes up / down | Difference (95% CI) |
 |---|---|---|---|
-| **Primary** | 44 / 12 | 408 / 279 | **1.26 (0.97 to 1.55)** |
-| Only genes not shared with other cell types | 44 / 12 | 113 / 101 | 1.15 (0.85 to 1.44) |
-| Without American donors | 39 / 12 | 408 / 279 | 1.21 (0.93 to 1.49) |
-| With children | 50 / 12 | 408 / 279 | 1.26 (0.98 to 1.54) |
+| **Primary** | 44 / 12 | 408 / 279 | **1.27 (0.98 to 1.55)** |
+| Only genes not shared with other cell types | 44 / 12 | 113 / 101 | 1.16 (0.87 to 1.45) |
+| Without American donors | 39 / 12 | 408 / 279 | 1.22 (0.95 to 1.49) |
+| With children | 50 / 12 | 408 / 279 | 1.27 (0.99 to 1.54) |
 | No covariates | 44 / 12 | 408 / 279 | 1.26 (0.98 to 1.54) |
 
 The difference is in log2 units, averaged over the signature. In every analysis
@@ -40,8 +40,9 @@ signature. Patients and controls have similar cell numbers and depth.
   muscle cells. The second analysis removes them and still agrees.
 - **Independence** rests on the published cohort descriptions. We cannot check
   individual donors.
-- `locks.json` was regenerated for version 0.8, which changed the random-gene check.
-  The inputs, estimates and verdicts are identical to the first run.
+- `locks.json` and `results.json` were regenerated for version 0.9, which changed the
+  score and the interval ([why](../../validation/verdict/README.md)). The inputs and
+  verdicts are the same as in the first run; its primary estimate was 1.26 (0.97 to 1.55).
 - The random gene sets do not reproduce how disease genes move together, so
   beating them is a low bar for a list this long.
 

@@ -27,19 +27,19 @@ ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / "workbench" / "public" / "demo"
 TOL = 1e-6
 PRIMARY = {
-    "estimate": 0.32114254388546926,
-    "se": 0.17086562069963848,
-    "p_value": 0.07412422827,
-    "ci_low": -0.034191966509487359,
-    "ci_high": 0.67647705428042593,
+    "estimate": 0.3076629736948116,
+    "se": 0.15761727117510407,
+    "p_value": 0.07032767105,
+    "ci_low": -0.028991819354144022,
+    "ci_high": 0.64431776674376717,
 }
-UNADJ = (0.27302281470377926, -0.06967364264118403, 0.61571927204874255)
-LOO = (0.2396563538073071, 0.39014506613018074)
+UNADJ = (0.26214225457913753, -0.060008612631488711, 0.58429312178976378)
+LOO = (0.2287451625221269, 0.38342359241571894)
 PLANNING = {
-    "mde80": 1.2480589599341585,
-    "power_small": 0.073469050147513038,
-    "power_medium": 0.20254129521027342,
-    "power_large": 0.43541498771546217,
+    "mde80": 1.2755974194065047,
+    "power_small": 0.072535792689138678,
+    "power_medium": 0.19628710221495638,
+    "power_large": 0.42080778353087911,
 }
 CELL_TYPE = "Demo cells"
 OTHER_TYPE = "Unrelated cells"
@@ -51,7 +51,7 @@ def _rscript() -> Path:
 
 def _check_record(rec: dict[str, Any], *, saved: bool = True) -> None:
     """Assert the flat aggregate record matches the independent reference."""
-    assert rec["df"] == 21
+    assert rec["df"] == pytest.approx(14.649453, abs=TOL)
     assert (rec["n_case"], rec["n_control"]) == (13, 11)
     for key, value in PRIMARY.items():
         assert rec[key] == pytest.approx(value, abs=TOL), key

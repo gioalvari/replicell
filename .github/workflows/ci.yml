@@ -66,7 +66,7 @@ jobs:
             replicell run --lock "$lock" --confirm | python -c "
           import json, sys
           r = json.load(sys.stdin)
-          assert abs(r[\"estimate\"] - 0.3211425438854686) < 1e-9, r[\"estimate\"]
+          assert abs(r[\"estimate\"] - 0.3076629736948116) < 1e-9, r[\"estimate\"]
           assert r[\"verdict\"] == \"inconclusive\"
           print(r[\"estimate\"], r[\"diagnostics\"][\"specificity\"][\"call\"])"'
       - name: Serve the browser app

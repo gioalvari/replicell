@@ -41,7 +41,7 @@ _GRID = "#e3e6ec"
 
 _CAVEAT = (
     "Exploratory analysis. Estimates are study-specific adjusted signed score "
-    "differences (case minus control) with HC3 robust 95% confidence intervals. "
+    "differences (case minus control) with robust 95% confidence intervals. "
     "They describe associations in the supplied data and are not "
     "diagnostic, prognostic or clinical evidence."
 )
@@ -279,7 +279,7 @@ def _svg(v: dict[str, Any], *, standalone: bool) -> str:
     out.append(f'<title id="fp-t">{_e(v["title"])}: forest plot</title>')
     desc = (
         f"Forest plot of {len(studies)} studies for contrast {v['contrast']}. "
-        f"Points are adjusted signed score differences with HC3 95% CI; "
+        f"Points are adjusted signed score differences with robust 95% CI; "
         f"vertical line at zero marks no difference; expected direction "
         f"{v['expected']}."
     )
@@ -436,7 +436,7 @@ def _svg(v: dict[str, Any], *, standalone: bool) -> str:
         f'<g font-size="11" fill="{_MUTED}">'
         f'<rect x="16" y="{ly - 8}" width="8" height="8" fill="{_STUDY}"/>'
         f'<text x="30" y="{ly}">Study estimate (size \u221d 1/SE\u00b2), '
-        f"HC3 95% CI</text>"
+        f"robust 95% CI</text>"
     )
     if pooled:
         out.append(
@@ -552,7 +552,7 @@ def _study_table(v: dict[str, Any]) -> str:
         )
     return (
         '<div class="tbl"><table><caption>Study-specific estimates. Effect = '
-        "adjusted signed score difference (case &#8722; control); CI = HC3 95% "
+        "adjusted signed score difference (case &#8722; control); CI = robust 95% "
         "confidence interval; p = two-sided, shown as a continuous value. Genes = "
         "up / down signature genes measured, and coverage of the full signature."
         "</caption><thead><tr>"
@@ -734,7 +734,7 @@ def _notes(v: dict[str, Any]) -> str:
 def _html(v: dict[str, Any], figure_svg: str) -> str:
     p = v["pooled"]
     cap = (
-        "Squares: study estimates sized by inverse variance; whiskers: HC3 95% CI. "
+        "Squares: study estimates sized by inverse variance; whiskers: robust 95% CI. "
         "Shaded half: expected direction. Vertical line: no difference."
     )
     if p:

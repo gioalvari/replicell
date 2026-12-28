@@ -58,4 +58,9 @@ published whatever they show. Any later change is listed below, with the reason.
 
 ## Changes
 
-None.
+- **Version 0.9, 28 December 2026, after the results were known.** The software now
+  subtracts the score of similar background genes and uses HC2 standard errors with
+  Satterthwaite degrees of freedom. The change was tested separately
+  ([protocol](../../validation/verdict/PROTOCOL.md)), not chosen on this example.
+  Inputs, analyses and verdicts are unchanged; the primary estimate moved from
+  1.26 (0.97 to 1.55) to 1.27 (0.98 to 1.55).

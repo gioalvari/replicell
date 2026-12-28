@@ -95,7 +95,7 @@ studies.
 
 1. Each study gets a fresh fit using the v0.4 analysis method in memory.
    Existing runs and history are never modified.
-2. Per-study estimates and HC3-based standard errors are pooled according to
+2. Per-study estimates and robust (HC2) standard errors are pooled according to
    the number of studies *k*:
 
 | k | Output |
@@ -122,7 +122,7 @@ laws.
 
 - With few studies τ² is poorly estimated and intervals can be wide or
   unstable; read small-k results as descriptive.
-- Per-study variances come from HC3 sandwich estimates and are treated as
+- Per-study variances come from HC2 sandwich estimates and are treated as
   known; this is an approximation.
 - A significant pooled estimate does not show that the effect generalises to
   other populations; look at τ², I² and the prediction interval.

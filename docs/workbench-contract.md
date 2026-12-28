@@ -73,7 +73,8 @@ estimate, se, df, ci_low, ci_high, p_value, verdict and three version strings.
 `engine.ready(rscript: Path) -> bool`. Controlled `RuntimeError` on failed fits.
 `Rscript --vanilla stats/workbench.R INPUT_DIR OUTPUT_TSV` uses existing
 `stats/R/score.R` TMM log2 CPM prior 2, mean(up) minus mean(down), OLS with
-intercept, case minus control and all adjustment terms; HC3, residual t df.
+intercept, case minus control and all adjustment terms; HC2, Satterthwaite t df (v0.9;
+HC3 and residual df before). The score is relative to similar background genes.
 Output one TSV row columns `estimate se df ci_low ci_high p_value r_version
 edger_version sandwich_version` (tabs). No donor-level exports.
 

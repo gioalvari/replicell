@@ -115,10 +115,13 @@ Limits: at most 200 donors, 60,000 genes and 4,000,000 count entries.
 ## Reading results
 
 - Score per donor: TMM-normalised log2 CPM (prior count 2), computed as the
-  mean of the `up` genes minus the mean of the `down` genes.
+  mean of the `up` genes minus the mean of the `down` genes. The same difference in
+  background genes of similar expression is then subtracted, so that uneven cells or
+  reads do not count as a change in the signature.
 - OLS of the score on an intercept, case vs control and the covariates. The
-  estimate is case minus control, with HC3 standard errors, a residual t test
-  and a two-sided nominal 95% CI.
+  estimate is case minus control, with HC2 standard errors, a t test with
+  Satterthwaite degrees of freedom (usually fewer than the residual ones, and not a
+  whole number) and a two-sided nominal 95% CI.
 - Verdict: `supported` if the CI excludes zero on the expected side,
   `opposite` if it excludes zero on the other side, and `inconclusive`
   otherwise. The verdict is a single exploratory result. It is not evidence of
@@ -126,10 +129,10 @@ Limits: at most 200 donors, 60,000 genes and 4,000,000 count entries.
 
 ## Robustness checks (new runs, v0.3)
 
-For a worked example, see the [simulation check](workbench-power-validation.md).
-On the 24-donor synthetic design, a nominal 80% planning target gave about
-74% detection with HC3 under equal variances and 70% in one unequal-variance
-scenario. These are examples, not correction factors for other designs.
+Planning works from the design alone. On the 24-donor synthetic design, a planned 80%
+gave 80% detection with equal variances and 76% with one unequal-variance pattern
+(200,000 simulated studies). The [older check](workbench-power-validation.md) describes
+the method used up to version 0.8.
 
 New runs add a robustness section next to the main result. It uses the same
 three input files; there are no new input formats. The rules are in
@@ -155,7 +158,7 @@ replace the main result**, and there is no pooled or combined verdict.
   observed effect. Power is given at effects of 0.2, 0.5 and 0.8 **residual
   standard deviations of the score**, and the MDE is the effect (same units)
   with 80% power at two-sided alpha 0.05. It assumes homoskedastic Gaussian
-  errors, so it is not guaranteed for the HC3 analysis. Use it prospectively,
+  errors, so it is only approximate for the robust analysis. Use it prospectively,
   to plan a next study; it is not post hoc observed power and does not
   explain a null result.
 

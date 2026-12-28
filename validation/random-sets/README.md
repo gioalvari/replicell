@@ -1,5 +1,8 @@
 # Uneven cells: the defect and its correction
 
+> **About version 0.8.** Version 0.9 changed the verdict: see [verdict](../verdict/README.md).
+> To repeat the numbers below, run the scripts at commit `2e9a0a4`.
+
 **When one group has fewer cells than the other, older versions of Replicell could
 raise false alarms. Version 0.8 corrects the random-gene check and the paired
 verdict. The verdict between different people was not changed.**

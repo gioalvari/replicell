@@ -23,7 +23,7 @@ that do not identify people.
 
 | Design | Files | Inference |
 |---|---|---|
-| One study | 1 | Case vs control donors, linear model with HC3 errors |
+| One study | 1 | Case vs control donors, linear model with robust errors |
 | Several cohorts | 2–30 | Each cohort as above. Two: side by side only. Three or more: random-effects synthesis ([multicohort.md](multicohort.md)) |
 | Paired | 1 | Two conditions within the same 6–100 people, one-sample t test on the differences |
 
@@ -59,7 +59,7 @@ From a source checkout:
 4. Answer both review questions, run the audit, read it, confirm and run.
 
 The three cohorts all point the same way, yet the combined result is
-inconclusive: 0.893 (95% CI −0.650 to 2.436), because they differ widely.
+inconclusive: 0.896 (95% CI −0.658 to 2.450), because they differ widely.
 `paired.h5ad` is for the **Paired** design, without covariates; it is not a
 fourth cohort.
 

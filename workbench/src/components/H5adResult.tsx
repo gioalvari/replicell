@@ -128,7 +128,7 @@ function Forest({ studies, pooled, expected }: { studies: CohortEstimate[]; pool
         })()}
       </svg>
       <figcaption>
-        Squares: cohort estimates with 95% confidence intervals (HC3).{pooled ? " Diamond: combined random-effects estimate and its 95% interval." : ""}
+        Squares: cohort estimates with robust 95% confidence intervals.{pooled ? " Diamond: combined random-effects estimate and its 95% interval." : ""}
         {pooled && pooled.pred_low !== null ? " Dashed line: approximate 95% prediction interval for a new comparable cohort." : ""} Dashed vertical line: zero.
       </figcaption>
     </figure>
@@ -160,7 +160,7 @@ export function H5adResultView({ run, title, expected }: { run: H5adRun; title: 
       {inf && (
         <>
           <EffectPlot estimate={inf.estimate} ciLow={inf.ci_low} ciHigh={inf.ci_high} expected={expected}
-            method={run.kind === "paired" ? "paired t" : "HC3"} label={run.kind === "paired" ? "Within-person signed score difference" : "Adjusted signed score difference (case − control)"} />
+            method={run.kind === "paired" ? "paired t" : "robust"} label={run.kind === "paired" ? "Within-person signed score difference" : "Adjusted signed score difference (case − control)"} />
           <dl className="facts" data-testid="h5ad-inference">
             <dt>Estimate</dt><dd>{fmt(inf.estimate)}</dd>
             <dt>95% CI</dt><dd>{fmt(inf.ci_low)} to {fmt(inf.ci_high)}</dd>

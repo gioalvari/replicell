@@ -25,7 +25,7 @@ const getServerNarrow = () => false;
  * Single-estimate effect plot on a linear scale that always contains zero
  * and both interval ends. The expected side of zero is lightly shaded.
  */
-export function EffectPlot({ estimate, ciLow, ciHigh, expected, label, method = "HC3" }: Props) {
+export function EffectPlot({ estimate, ciLow, ciHigh, expected, label, method = "robust" }: Props) {
   const uid = useId();
   const narrow = useSyncExternalStore(subscribe, getNarrow, getServerNarrow);
   const lo = Math.min(0, ciLow, estimate);

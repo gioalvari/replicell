@@ -1,5 +1,11 @@
 # Type 2 diabetes case study
 
+> This page describes the original frozen analysis: 1.35 (95% CI 0.91 to 1.80). With
+> version 0.9 the same inputs give 1.32 (0.90 to 1.74). None of 2,000 random gene sets
+> reaches the signature, although 11% would have been "supported". Patients had about half
+> as many cells (median 1,311 against 2,566); adjusted for this, the estimate is 1.16
+> (0.65 to 1.67).
+
 How to rebuild the study behind Replicell: whether a published T2D β-cell
 signature carries over to a second cohort. For the general tool, start from the
 [README](../README.md).

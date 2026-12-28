@@ -27,7 +27,7 @@ other values denote types. The object has exactly these keys:
 
 Let k be the number of adjustment terms. No variants if k=0. Otherwise first
 fit group-only (`unadjusted`, index 0); if k>=2 then omit each adjustment in
-turn (`omit`, indices 1..k in input order). Same donors and TMM, HC3 and t
+turn (`omit`, indices 1..k in input order). Same donors and TMM, HC2 and t
 interval as primary; preserve order. Non-estimable variants have all three
 numbers null. No sensitivity p-value, model selection or pooled verdict.
 
@@ -41,10 +41,10 @@ estimable, `partial` if some, `unavailable` if none. Skip LOO and use `budget`
 (valid=flips=0, null bounds) if genes × n × n > 60,000,000. Never subsample.
 
 Planning uses **design only**, not observed effects. Under homoskedastic
-Gaussian errors with fixed design X, s=sqrt([(X'X)^-1]case,case), df=n-p;
+Gaussian errors with fixed design X, s=sqrt([(X'X)^-1]case,case), df=Satterthwaite df of the analysis;
 use a two-sided noncentral t (alpha .05, noncentrality=d/s) to give power
 at d=0.2/0.5/0.8 residual SD and the positive d for 80% power. No guarantee
-for HC3; no post hoc observed power. Relate uncertainty, mapping and stability
+for the robust analysis; no post hoc observed power. Relate uncertainty, mapping and stability
 to possible next checks, not diagnoses of why a result occurred.
 
 ## Private Python ↔ R interface

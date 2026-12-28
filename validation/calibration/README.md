@@ -1,5 +1,8 @@
 # How often is Replicell wrong?
 
+> **About version 0.7.** Version 0.9 changed the verdict: see [verdict](../verdict/README.md).
+> To repeat the numbers below, run the scripts at commit `2e9a0a4`.
+
 **The main verdict rarely reports a difference that is not there, but it misses
 many real ones when donors are few. The comparison with random genes is unreliable
 when cases and controls have very different numbers of cells.**

@@ -1,7 +1,7 @@
 ---
 title: "Replicell: testing a published gene signature in independent single-cell data, with measured error rates"
 author: Giordano Alvari
-date: "Technical report, software version 0.8.0, 28 December 2026"
+date: "Technical report, software version 0.9.0, 28 December 2026"
 abstract: |
   Single-cell studies often report a gene signature: genes that rise or fall in a
   disease within one cell type. Replicell is open-source software that tests such a
@@ -9,15 +9,16 @@ abstract: |
   controls, and returns "supported", "opposite" or "inconclusive". We describe the
   method and apply it to heart fibroblasts in dilated cardiomyopathy: a signature
   from one study was supported in a second one (44 patients, 12 controls; difference
-  1.26 log2 units, 95% interval 0.97 to 1.55). We then measured how often the method
-  errs, by splitting 44 real patients at random. The interval excluded zero in 2% to
+  1.27 log2 units, 95% interval 0.98 to 1.55). We then measured how often the method
+  errs, by splitting 44 real patients at random. The interval excluded zero in 3% to
   5% of comparisons with no true difference, against an expected 5%. With six donors
-  per group, however, it found a clear difference only 35% of the time. On the same
+  per group, however, it found a clear difference only 44% of the time. On the same
   patients, a common test on single nuclei gave false alarms in more than 90% of
   comparisons. The
-  simulations exposed two defects when cell numbers differ between groups: false
+  simulations exposed defects when cell numbers differ between groups: false
   alarms reached 42% in a secondary check and 21% in the verdict for paired samples.
-  Version 0.8 brings the tested rates to 6.8% or less. All error rates come
+  Version 0.8 brought these rates to 6.8% or less, and version 0.9 made the main verdict
+  less cautious and less sensitive to uneven cells. All error rates come
   from one tissue and mostly one signature.
 ---
 
@@ -50,9 +51,15 @@ donor $i$, with a prior count of 2. With $U$ up genes and $D$ down genes, the sc
 
 $$s_i = \frac{1}{|U|}\sum_{g \in U} y_{gi} - \frac{1}{|D|}\sum_{g \in D} y_{gi}.$$
 
+For different people, each $y_{gi}$ is taken relative to the mean, in the same donor, of
+the other genes with similar average expression (up to 20 groups of genes). A shift
+that affects all such genes, for example because a donor has few cells, cancels.
+
 **Verdict.** For different people, a linear model compares the scores of cases and
-controls, with up to five covariates. The 95% interval uses HC3 standard errors
-[@Long_2000; @Zeileis_2020] and a *t* distribution. At least four donors per group and
+controls, with up to five covariates. The 95% interval uses HC2 standard errors
+[@Long_2000; @Zeileis_2020] and a *t* distribution with Satterthwaite degrees of freedom
+[@Pustejovsky_2018], which stay reliable when groups are small, unequal or differently
+variable. At least four donors per group and
 three residual degrees of freedom are required. For two samples of the same person,
 the test is a one-sample *t* test on the differences, with at least six pairs. The
 result is "supported" if the whole interval lies on the expected side of zero,
@@ -97,13 +104,16 @@ explain part of the difference. There are only 12 controls.
 
 **A case with a warning.** In type 2 diabetes, a 79-gene beta-cell signature
 [@Elgamal_2023], with 78 genes available, was supported in 17 patients and 17
-controls from @Bandesh_2026: 1.35 (0.91 to 1.80). But 17% of random sets would also
+controls from @Bandesh_2026: 1.32 (0.90 to 1.74). But 11% of random sets would also
 have been "supported", and patients had about half as many cells (median 1,311
-against 2,566). After adjusting for cell number the estimate was 1.18 (0.63 to 1.73).
+against 2,566). After adjusting for cell number the estimate was 1.16 (0.65 to 1.67).
 No random set reached the signature. Unlike the heart example, this one cannot be
 rebuilt from public files alone, because the rights to one input are under review.
 
 # How often is it wrong?
+
+This section and the next two describe versions 0.7 and 0.8, on which the studies were
+run. Their results led to the current version, tested in the last study below.
 
 We used only the 44 heart **patients** and split them at random into "cases" and
 "controls". Any difference found is then an error, while real variation between
@@ -149,8 +159,7 @@ independently. Estimating the correlation from the data largely solved it.
 
 **Replicell found more than `fry` and the averaged nucleus scores,** but it is slightly too
 cautious: an ordinary *t* test on its own score found 53% of differences instead of 49%,
-with false alarms close to 5%. That test had a small excess (6.3%) with uneven nuclei. We
-have not changed the method; a less cautious interval needs its own test.
+with false alarms close to 5%. That test had a small excess (6.3%) with uneven nuclei.
 
 **One further weakness appeared.** With 50 against 200 nuclei, Replicell's total was 5.4%,
 but 4.5% was in one direction, where 2.5% is expected: the group with fewer nuclei looked
@@ -183,7 +192,7 @@ nevertheless sensitive to it.
 **Correction.** The random-gene check now subtracts the average shift of the random
 sets. For pairs, reads are removed at random from the deeper sample until both have
 the same total, and the random-gene check is switched off when cells or reads are
-uneven. The verdict between different people is unchanged.
+uneven. The verdict between different people did not change in this version.
 
 {{defect}}
 
@@ -202,11 +211,30 @@ was rejected. We then changed the rules after seeing those results, wrote a seco
 protocol, and tested it on new random draws. This is weaker evidence than a correction
 that passes the first time. Both protocols and both sets of results are public.
 
+# A less cautious verdict
+
+Version 0.9 addresses the two weaknesses found in the comparison. HC2 intervals with
+Satterthwaite degrees of freedom replaced HC3 intervals, which overcorrect in small
+samples, and the score became relative to similar genes. We chose both in development on
+the same patients, fixed the rules for adoption, and then ran both versions on the same
+2,000 new random draws per scenario.
+
+{{verdict}}
+
+**The new version passed.** Averaged over the eight main scenarios, it found 4 points more
+true differences (Table 3). False alarms stayed between 2.8% and 5.2%. With 50 against 200
+nuclei, false "lower" results were 2.9%, against an expected 2.5%. With 50 against 400 they
+fell from 4.5% to 3.3%, which is still a small excess. When adjusting for age and sex with
+few donors, the interval remains cautious. Most of the gain comes from using the allowed
+false alarms in full, not from a better ranking of results.
+
 # Limits
 
 - **Narrow evidence.** The error rates come from one tissue, one cell type, one
   protocol and the same 44 people, mostly with one long signature. They may differ
   elsewhere.
+- **The final version was tuned and tested on the same people.** New draws of nuclei and new
+  splits do not replace a test in another tissue, which is the next step.
 - **Equal groups by construction.** The simulations do not include bias from drugs,
   tissue handling or cell labelling. Real case-control studies often have it, and the
   software cannot detect it.

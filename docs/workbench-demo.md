@@ -41,18 +41,18 @@ before noise). No gene has zero total counts.
 
 ## Independent reference values
 
-Computed with a throwaway script, not with `stats/R/score.R` or the workbench
-engine. It ran under `../replicell-r/env/bin/Rscript --vanilla` (R 4.5.3,
-edgeR 4.10.7):
+Computed with the independent functions in `stats/tests/test_workbench_robustness.R`,
+not with `stats/R/score.R` or the workbench engine (R 4.5.3, edgeR 4.10.7):
 
 - TMM factors from `normLibSizes(DGEList(counts[rowSums>0, ]), "TMM")`, applied
   to all genes. Scores use `cpm(log = TRUE, prior.count = 2)`.
-- Score per donor = mean(up genes) − mean(down genes).
+- Score per donor = mean(up genes) − mean(down genes), minus the mean of the
+  background genes in the expression bin of each signature gene.
 - OLS of the score on an intercept, `case` (1 for case, 0 for control) and
   `age`.
-- HC3 variance computed directly as
-  `(XᵀX)⁻¹ Xᵀ diag(e²/(1−h)²) X (XᵀX)⁻¹`.
-- Two-sided t test with residual df = n − 3.
+- HC2 variance computed directly as
+  `(XᵀX)⁻¹ Xᵀ diag(e²/(1−h)) X (XᵀX)⁻¹`.
+- Two-sided t test with Satterthwaite df.
 
 Contrast: case minus control, adjusted for age.
 
@@ -60,13 +60,13 @@ Contrast: case minus control, adjusted for age.
 |---|---|
 | n_case / n_control | 13 / 11 |
 | n_genes, n_up, n_down | 232, 6, 6 |
-| estimate | 0.3211425439 |
-| se (HC3) | 0.1708656207 |
-| df | 21 |
-| p_value | 0.07412422827 |
-| ci_low (95%) | −0.0341919665 |
-| ci_high (95%) | 0.6764770543 |
+| estimate | 0.3076629737 |
+| se (HC2) | 0.1576172712 |
+| df | 14.649453 (residual: 21) |
+| p_value | 0.07032767105 |
+| ci_low (95%) | −0.0289918194 |
+| ci_high (95%) | 0.6443177667 |
 | verdict (expected `positive`) | `inconclusive` |
 
-Maximum leverage is 0.3846, and the SD of the donor scores is 0.400. A
+Maximum leverage is 0.3846, and the SD of the donor scores is 0.391. A
 regression test should match these values to about 1e-6.

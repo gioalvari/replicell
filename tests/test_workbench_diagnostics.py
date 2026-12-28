@@ -167,7 +167,7 @@ Y <- matrix(rnorm(16 * 40), 16)
 f <- wb_fit_many(Y, X)
 for (j in 1:40) {
   m <- stats::lm(Y[, j] ~ X[, -1])
-  v <- sandwich::vcovHC(m, type = "HC3")
+  v <- sandwich::vcovHC(m, type = "HC2")
   stopifnot(abs(coef(m)[2] - f$estimate[j]) < 1e-10,
             abs(sqrt(v[2, 2]) - f$se[j]) < 1e-10)
 }

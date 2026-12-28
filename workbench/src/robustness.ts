@@ -180,7 +180,7 @@ export function diagnostics(run: Run, rob: RobustnessState): Note[] {
     let next = "Treat the direction as unresolved in this dataset rather than as evidence of no difference.";
     if (rob.state === "valid") {
       const p = rob.value.planning;
-      obs += ` Under the equal-variance planning model, estimated power is ${pct(p.power_medium)} for a 0.5 residual SD difference; 80% corresponds to ${p.mde80.toPrecision(3)} SD. HC3 power may differ.`;
+      obs += ` Under the equal-variance planning model, estimated power is ${pct(p.power_medium)} for a 0.5 residual SD difference; 80% corresponds to ${p.mde80.toPrecision(3)} SD. Power with robust errors may differ.`;
       if (p.power_medium < 0.8) next = "Differences of moderate size may not be resolved with this design; take this into account before drawing conclusions.";
     }
     notes.push({ id: "unresolved", observation: obs, next });
@@ -256,8 +256,8 @@ export function diagnostics(run: Run, rob: RobustnessState): Note[] {
   if (run.df < 10) {
     notes.push({
       id: "small-df",
-      observation: `Only ${run.df} residual degrees of freedom.`,
-      next: "With few residual degrees of freedom, t intervals use heavier tails; read the interval width and the leave-one-out results together.",
+      observation: `Only ${run.df.toFixed(1)} degrees of freedom.`,
+      next: "With few degrees of freedom, t intervals use heavier tails; read the interval width and the leave-one-out results together.",
     });
   }
   return notes;
