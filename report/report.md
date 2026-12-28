@@ -1,0 +1,205 @@
+---
+title: "Replicell: testing a published gene signature in independent single-cell data, with measured error rates"
+author: Giordano Alvari
+date: "Technical report, software version 0.8.0, 28 December 2026"
+abstract: |
+  Single-cell studies often report a gene signature: genes that rise or fall in a
+  disease within one cell type. Replicell is open-source software that tests such a
+  signature in other people. It gives each donor one score, compares cases with
+  controls, and returns "supported", "opposite" or "inconclusive". We describe the
+  method and apply it to heart fibroblasts in dilated cardiomyopathy: a signature
+  from one study was supported in a second one (44 patients, 12 controls; difference
+  1.26 log2 units, 95% interval 0.97 to 1.55). We then measured how often the method
+  errs, by splitting 44 real patients at random. The interval excluded zero in 2% to
+  4% of comparisons with no true difference, against an expected 5%. With six donors
+  per group, however, it found a clear difference only 35% of the time. The same
+  simulations exposed two defects when cell numbers differ between groups: false
+  alarms reached 42% in a secondary check and 21% in the verdict for paired samples.
+  Version 0.8 brings the tested rates to 6.8% or less. All error rates come
+  from one tissue and mostly one signature.
+---
+
+# Why this is needed
+
+Thousands of cells from ten people are still ten people. Treating cells as
+independent replicates produces many false discoveries
+[@Squair_2021; @Zimmerman_2021], and summing the cells of each donor before testing
+is an established remedy [@Crowell_2020]. Two further questions arise when a
+published signature is tested in new data.
+
+- **Is the result particular to these genes?** In breast cancer, most random
+  signatures of more than 100 genes were associated with outcome [@Venet_2011].
+- **Could the groups differ for technical reasons,** such as fewer cells or fewer
+  reads in patients?
+
+Replicell puts these checks next to the main result, and states how often the whole
+procedure is wrong. None of the statistical parts is new. The contribution is their
+combination in one locked, rerunnable procedure, and the measurement of its errors.
+
+# Method
+
+**Input.** Raw counts for one cell type, a table of donors and a signature whose
+genes are marked up or down. The software checks the inputs and shows a summary with
+a hash. The analysis runs only if the inputs still match that hash.
+
+**Score.** Counts are summed per donor, normalised with TMM [@Robinson_2010] in edgeR
+[@Robinson_2009], and converted to log2 counts per million, $y_{gi}$ for gene $g$ and
+donor $i$, with a prior count of 2. With $U$ up genes and $D$ down genes, the score is
+
+$$s_i = \frac{1}{|U|}\sum_{g \in U} y_{gi} - \frac{1}{|D|}\sum_{g \in D} y_{gi}.$$
+
+**Verdict.** For different people, a linear model compares the scores of cases and
+controls, with up to five covariates. The 95% interval uses HC3 standard errors
+[@Long_2000; @Zeileis_2020] and a *t* distribution. At least four donors per group and
+three residual degrees of freedom are required. For two samples of the same person,
+the test is a one-sample *t* test on the differences, with at least six pairs. The
+result is "supported" if the whole interval lies on the expected side of zero,
+"opposite" if it lies on the other side, and "inconclusive" otherwise.
+
+**Checks beside the verdict.** They never change it.
+
+- *Random genes.* The analysis is repeated on 2,000 random sets with the same number
+  of genes at matched expression levels, similar to the control genes used by
+  Tirosh et al. [-@Tirosh_2016]. The one-sided p-value is the share of sets, counting the signature
+  itself, whose *t* statistic is at least as extreme in the expected direction. This
+  compares genes, not people. Because genes vary together, such comparisons can
+  overstate the evidence [@Goeman_2007; @Wu_2012], so we treat it as descriptive.
+- *Cells and reads.* Medians per group, a warning when they differ by a factor of 1.5
+  or more, and, for different people, the estimate adjusted for each.
+- *Robustness.* Leaving out one donor at a time, and other covariate choices.
+
+**Several cohorts.** From three cohorts up, estimates are combined with a
+random-effects model [@Paule_1982] and modified Knapp-Hartung intervals
+[@Knapp_2003; @Roever_2015]. Two cohorts are shown side by side only.
+
+# Example: heart fibroblasts
+
+We took the genes that change in fibroblasts in dilated cardiomyopathy in
+@Koenig_2022 (adjusted p below 0.05 and a change of more than 1 log2 unit: 714 genes)
+and tested them in the left ventricle of adults from @Reichart_2022, obtained from
+CELLxGENE [@CELLxGENE_2024]. Of these, 687 genes were available. The model adjusts
+for age and sex.
+
+{{heart}}
+
+The signature is supported (Figure 1), and none of the 2,000 random sets reached it.
+Patients and controls had similar numbers of nuclei (median 653 and 623). The result
+barely changes in the four planned sensitivity analyses. One of them removes genes
+that also change in other cell types, which could reach fibroblast profiles through
+RNA contamination.
+
+This is a demonstration, not a discovery. Both studies had already reported
+fibroblast changes, so we expected a positive result. Patients had end-stage disease
+and treatment, while controls were organ donors, so drugs and tissue handling may
+explain part of the difference. There are only 12 controls.
+
+**A case with a warning.** In type 2 diabetes, a 79-gene beta-cell signature
+[@Elgamal_2023], with 78 genes available, was supported in 17 patients and 17
+controls from @Bandesh_2026: 1.35 (0.91 to 1.80). But 17% of random sets would also
+have been "supported", and patients had about half as many cells (median 1,311
+against 2,566). After adjusting for cell number the estimate was 1.18 (0.63 to 1.73).
+No random set reached the signature. Unlike the heart example, this one cannot be
+rebuilt from public files alone, because the rights to one input are under review.
+
+# How often is it wrong?
+
+We used only the 44 heart **patients** and split them at random into "cases" and
+"controls". Any difference found is then an error, while real variation between
+donors, age, sex and sequencing depth are kept. Each scenario was repeated 2,000
+times with the same R functions that users run. To create a true difference, we
+removed reads at random from the up genes of controls and the down genes of cases.
+
+{{calibration}}
+
+**False alarms are fewer than expected** (Table 1). "Supported", which also requires
+the expected direction, occurred in 1.0% to 2.3% of repeats against an expected 2.5%.
+Pooling cohorts was more cautious still: the interval excluded zero in none of 2,000
+repeats with three cohorts and in 1.2% with five.
+
+{{power}}
+
+**Small studies miss a lot** (Figure 2). With six donors per group, the larger
+difference was found 35% of the time and the smaller 9%. "Inconclusive" in a small
+study therefore says very little, and must not be read as a failed replication. When
+there was a true difference, the intervals contained the average estimate in 96% to
+98% of repeats.
+
+**The random-gene check does not reduce false alarms.** Without a true difference,
+almost every result that was wrongly "supported" also passed it. It answers a
+different question: whether these genes stand out from others.
+
+# A defect, and its correction
+
+The last row of Table 1 shows a serious problem. With 50 nuclei per donor in one group
+and 200 in the other, the random-gene check raised a false alarm in 31% of repeats.
+
+**Cause.** With few cells, many genes have zero, one or two reads, and the logarithm
+distorts low counts. This is a known effect: averages of log-transformed values can
+differ between groups that differ only in coverage [@Lun_2018], and no transformation
+fully solves the problem of small counts [@Warton_2017]. Here the shift was
+about 0.04 log2 units with 50 against 200 nuclei, too small to
+matter for a comparison between different people. Two parts of the software were
+nevertheless sensitive to it.
+
+- Random gene sets vary very little between donors, so a tiny shared shift looked
+  large for them but not for the signature.
+- Two samples of one person are very similar, so the shift alone could produce a
+  verdict. We found this only while studying the first problem. It was the more
+  serious of the two, because it affected the main result.
+
+**Correction.** The random-gene check now subtracts the average shift of the random
+sets. For pairs, reads are removed at random from the deeper sample until both have
+the same total, and the random-gene check is switched off when cells or reads are
+uneven. The verdict between different people is unchanged.
+
+{{defect}}
+
+After the correction, no result that the software still shows had a false-alarm rate
+above 6.8% (Figure 3). True
+differences were found about as often as before when groups were balanced: 90.5%
+against 90.3% for the random-gene check, and 69.4% against 69.9% for paired samples.
+With 50 against 200 nuclei the random-gene check now finds 80% of them instead of 98%;
+the earlier figure was inflated by the same shift that caused the false alarms.
+Users of earlier versions should repeat paired analyses, and random-gene checks with
+uneven groups.
+
+**The first attempt failed its own test.** Our first protocol also required the
+correction to work in pairs. It did not (8.2% in one direction), so by our rules it
+was rejected. We then changed the rules after seeing those results, wrote a second
+protocol, and tested it on new random draws. This is weaker evidence than a correction
+that passes the first time. Both protocols and both sets of results are public.
+
+# Limits
+
+- **Narrow evidence.** The error rates come from one tissue, one cell type, one
+  protocol and the same 44 people, mostly with one long signature. They may differ
+  elsewhere.
+- **Equal groups by construction.** The simulations do not include bias from drugs,
+  tissue handling or cell labelling. Real case-control studies often have it, and the
+  software cannot detect it.
+- **No failed signature.** We do not yet have a strong public example of a signature
+  that does not replicate.
+- **Paired data are simulated.** Pairs were either two draws of nuclei from one donor
+  or two different people. No real paired study was used to measure the error rates.
+  Paired estimates are also smaller when samples are shallow, so they should not be
+  compared with estimates from different people.
+- **Independence is assumed.** The software compares donor labels, but cannot verify
+  that donors are distinct people or that two studies do not share them.
+- **Protocols are not formal preregistrations.** They were committed before each run,
+  but commit dates are set by the author and are not independent proof.
+- **No external review yet.**
+
+# Availability
+
+Code, protocols, results and this report are at
+<https://github.com/gioalvari/replicell> (Apache 2.0). One command downloads the
+public heart data and repeats the example. An automated check repeated it on Linux and
+obtained the same results as on macOS. The figures and Table 1 are built directly from
+the published result files.
+
+AI assistants were used extensively to write the code and to draft this report, under
+the author's direction. The author is responsible for the content.
+
+Replicell is for research use only. It is not a diagnostic tool.
+
+# References {-}

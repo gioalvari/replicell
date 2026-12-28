@@ -76,6 +76,9 @@ A second example, in type 2 diabetes, shows a case with a warning: patients had
 about half as many cells as controls. See
 [docs/t2d-case-study.md](docs/t2d-case-study.md).
 
+For the method, the error rates and a defect we found and corrected, read the
+[technical report](report/replicell-report.pdf) (PDF, 6 pages).
+
 ## Try it with Docker
 
 Docker includes R and everything else. The first build takes a few minutes.
@@ -147,6 +150,7 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
 | [docs/diagnostics-contract.md](docs/diagnostics-contract.md) | Random-set and balance checks |
 | [docs/multicase.md](docs/multicase.md) | Other cases: IPF, Alzheimer's, colorectal cancer |
 | [examples/heart-dcm](examples/heart-dcm/README.md) | Real example with public data |
+| [report/](report/replicell-report.pdf) | Technical report and the script that builds it |
 | `src/replicell/` | Python code |
 | `stats/` | Statistical models in R |
 | `workbench/` | Browser interface (React, TypeScript) |

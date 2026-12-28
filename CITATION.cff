@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: If you use Replicell, please cite it as below.
+type: software
+title: "Replicell: testing a published gene signature in independent single-cell data"
+abstract: >-
+  Tests whether a gene signature found in one group of people holds up in an
+  independent single-cell RNA-seq cohort, with one score per donor. Includes a
+  rerunnable example, measured error rates and a technical report. Research use only.
+authors:
+  - family-names: Alvari
+    given-names: Giordano
+version: 0.8.0
+date-released: 2026-12-28
+license: Apache-2.0
+repository-code: https://github.com/gioalvari/replicell
+keywords:
+  - single-cell RNA-seq
+  - gene signature
+  - replication
+  - pseudobulk
