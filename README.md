@@ -126,13 +126,10 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
   [our simulation](validation/calibration/README.md) on real heart donors, false
   alarms stayed below 5%, but with 6 donors per group a clear difference was found
   only 35% of the time. "Inconclusive" does not mean "not replicated".
-- The random-set check is unreliable when cases and controls have very different
-  numbers of cells: with 50 against 200 it gave 31% false alarms instead of 5%.
-  The main verdict was not affected when the groups are different people.
-- **In paired designs the main verdict is affected too.** With 50 against 200 cells
-  in two samples of the same donor, it reported a difference that was not there in
-  22% of simulations instead of 5%. Do not rely on a paired verdict when Replicell
-  flags uneven cells or depth. A fix is being tested.
+- Uneven numbers of cells used to cause false alarms in the random-set check and in
+  paired verdicts. Version 0.8 corrects this; in
+  [our simulations](validation/random-sets/README.md) the paired verdict is now wrong
+  4% to 6% of the time. Repeat paired or uneven analyses made with older versions.
 - The heart example can be rebuilt from public data. The diabetes one cannot:
   its gene mapping and protocol are private while data rights are reviewed.
 - The heart and diabetes examples support their signatures; we have no strong

@@ -7,6 +7,10 @@
 # header "donor<TAB>pair", one row per counts column in the same order, pair a
 # private pseudonym P###; every pair has exactly one case and one control.
 #
+# Equal reads: within each pair, reads of the deeper sample are removed at random
+# (binomial thinning, fixed seed) down to the depth of the other one. Low counts
+# shift log expression, and in pairs that shift alone could give a verdict
+# (validation/random-sets/README.md).
 # Score: stats/R/score.R on all 2n samples jointly (one TMM fit). d_i = score
 # (case) - score(control) for pair i. Inference: one-sample t on d (estimate =
 # mean, se = sd/sqrt(n), df = n - 1, 95% CI, two-sided p; ?stats::qt, ?stats::pt).
@@ -19,6 +23,7 @@ pr_fail <- function(msg) stop(msg, call. = FALSE)
 PR_MIN_PAIRS <- 6L
 PR_MAX_PAIRS <- 100L
 PR_SD_TOL <- 1e-12
+PR_THIN_SEED <- 20261228L
 
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -35,7 +40,7 @@ pr_pairs <- function(path, d) {
   if (!identical(pt$donor, colnames(d$counts))) pr_fail("pairs do not match counts")
   if (ncol(d$cov) != 0L) pr_fail("paired analysis takes no covariates")
   if (any(!grepl("^P[0-9]{3,}$", pt$pair))) pr_fail("pair labels invalid")
-  ids <- unique(pt$pair)
+  ids <- sort(unique(pt$pair)) # fixed order: thinning must not depend on columns
   n <- length(ids)
   if (n < PR_MIN_PAIRS || n > PR_MAX_PAIRS) pr_fail("number of pairs out of range")
   case_col <- integer(n)
@@ -47,6 +52,22 @@ pr_pairs <- function(path, d) {
     ctrl_col[i] <- cols[d$case[cols] == 0]
   }
   list(case = case_col, control = ctrl_col)
+}
+
+# Same total in both samples of a pair. The draw does not depend on gene order.
+pr_equalise <- function(counts, case_col, ctrl_col, seed = PR_THIN_SEED) {
+  if (!is.null(seed)) set.seed(seed, kind = "Mersenne-Twister",
+                               normal.kind = "Inversion", sample.kind = "Rejection")
+  genes <- order(rownames(counts), method = "radix")
+  total <- colSums(counts)
+  for (i in seq_along(case_col)) {
+    pair <- c(case_col[i], ctrl_col[i])
+    j <- pair[which.max(total[pair])]
+    p <- min(total[pair]) / total[j]
+    if (p < 1) counts[genes, j] <- stats::rbinom(length(genes), counts[genes, j], p)
+  }
+  if (any(!is.finite(counts))) stop("thinning failed")
+  counts
 }
 
 pr_diffs <- function(counts, up, down, case_col, ctrl_col) {
@@ -106,8 +127,11 @@ pr_main <- function(args) {
   wb_check_out(args[4])
   d <- wb_load(args[1])
   p <- pr_pairs(args[2], d)
+  raw <- d$counts
+  d$counts <- pr_equalise(raw, p$case, p$control)
   res <- pr_fit(d, p)
-  wb_write_lines(wb_diagnostics_lines(d, args[1], pr_fit_many(p), res$df, res, NULL),
+  wb_write_lines(wb_diagnostics_lines(d, args[1], pr_fit_many(p), res$df, res, NULL,
+                                      raw),
                  args[4])
   wb_write(res, args[3])
   invisible(NULL)

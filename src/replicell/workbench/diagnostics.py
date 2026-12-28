@@ -1,4 +1,4 @@
-"""Parse and validate the v0.7 diagnostics of a fit.
+"""Parse and validate the diagnostics of a fit.
 
 See ``docs/diagnostics-contract.md``. The private sidecar written by
 ``stats/R/workbench_diagnostics.R`` holds ``section.key<TAB>value`` lines;
@@ -13,7 +13,9 @@ from typing import Any
 
 __all__ = ["VERSION", "flat_fields", "parse_diagnostics", "valid_diagnostics"]
 
-VERSION = 1
+VERSION = 2
+# 1: random sets compared before removing their shared shift (v0.7 saved runs).
+READABLE = (1, VERSION)
 ALPHA = 0.05
 RATIO_FLAG = 1.5
 _ERROR = "statistical engine produced invalid diagnostics"
@@ -102,7 +104,7 @@ def valid_diagnostics(value: object) -> bool:
     bal = value["balance"]
     return (
         _int(value["version"])
-        and value["version"] == VERSION
+        and value["version"] in READABLE
         and _valid_specificity(value["specificity"])
         and isinstance(bal, dict)
         and set(bal) == {"depth", "cells"}

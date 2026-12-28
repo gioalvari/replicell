@@ -1,4 +1,4 @@
-# Specificity and balance diagnostics (v0.7)
+# Specificity and balance diagnostics (v0.8)
 
 Every new run carries a `diagnostics` object. It never changes the estimate,
 interval, p-value or verdict. Older saved runs do not have it.
@@ -14,7 +14,7 @@ although none reached the effect of the real signature.
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "specificity": {
     "status": "ok", "call": "specific", "n_sets": 2000, "p_value": 0.0005,
     "null_mean": 0.03, "null_low": -0.11, "null_high": 0.17,
@@ -40,7 +40,9 @@ Location: single and paired results `result.diagnostics`; several cohorts
   replacement from measured genes outside the signature and matched on average
   expression (up to 20 equal-size bins, about 50 genes or more each). The seed is
   fixed, so equal inputs give equal output.
-- Each set goes through the same model. `p_value` is the share, with a +1
+- Each set goes through the same model. The average estimate of the random sets
+  (`null_mean`) is subtracted from every set and from the signature before dividing
+  by the standard error, because uneven cells shift all sets alike. `p_value` is the share, with a +1
   correction, of sets whose t statistic is at least as far in the expected
   direction as the signature's. The smallest possible value is 1/2001.
 - `call`: `specific` if `p_value <= 0.05`, else `not_specific`; `unavailable`
@@ -55,17 +57,16 @@ Location: single and paired results `result.diagnostics`; several cohorts
 - Small simulation without any group effect (200 datasets, 6 v 6 donors, 600
   genes): `p_value <= 0.05` in 6% with independent genes and 3.5% with a
   correlated signature. This is a sanity check, not a calibration study.
-- Known defect: with 50 nuclei per donor in cases and 200 in controls,
-  `p_value <= 0.05` in 31% of 2,000 datasets without a group effect. Do not rely
-  on it when `balance` shows very different cells per donor. See the
-  [calibration study](../validation/calibration/README.md).
-- Known defect in paired designs: with the same imbalance the main estimate is
-  shifted and the verdict itself gave 22% false alarms in 2,000 simulated datasets
-  (two samples of the same donor, 10 pairs). `flag` marks the runs concerned.
+- In paired designs the check is `unavailable` when cells or depth are flagged as
+  uneven: it was still too often wrong there.
+- Version 1 (Replicell 0.7) did not subtract the shift and gave up to 43% false
+  alarms with uneven cells. Those runs stay readable and show a warning. See
+  [validation/random-sets](../validation/random-sets/README.md).
 
 ### `balance`: cells and sequencing depth per donor
 
-- `depth`: pseudobulk counts per donor. `cells`: cells per donor, known only for
+- `depth`: pseudobulk counts per donor, before reads are equalised in paired
+  designs. `cells`: cells per donor, known only for
   AnnData/H5AD input, otherwise null.
 - `ratio` = case median / control median. `low_donors` = donors (samples in a
   paired design) with fewer than 50 cells; null for depth.

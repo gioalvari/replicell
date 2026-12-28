@@ -67,7 +67,7 @@ instead of zero. The likely cause is that low counts pull expression values toge
 more strongly in the group with fewer nuclei. The shift is small but shared by all
 genes, so it distorts a comparison between gene sets.
 
-The method has not been changed. A fix needs its own protocol and new random seeds.
+This was corrected in version 0.8: see [random-sets](../random-sets/README.md).
 
 ## Limits
 

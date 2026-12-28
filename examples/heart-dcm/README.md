@@ -40,6 +40,8 @@ signature. Patients and controls have similar cell numbers and depth.
   muscle cells. The second analysis removes them and still agrees.
 - **Independence** rests on the published cohort descriptions. We cannot check
   individual donors.
+- `locks.json` was regenerated for version 0.8, which changed the random-gene check.
+  The inputs, estimates and verdicts are identical to the first run.
 - The random gene sets do not reproduce how disease genes move together, so
   beating them is a low bar for a list this long.
 

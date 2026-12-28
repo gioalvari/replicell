@@ -28,7 +28,13 @@ jobs:
       - run: uv sync --locked --extra anndata
       - name: Rebuild the signature from its sources
         run: |
-          uv run --frozen python examples/heart-dcm/make_signature.py
+          code=0
+          uv run --frozen python examples/heart-dcm/make_signature.py || code=$?
+          if [ "$code" = 75 ]; then
+            echo "::warning::A source site is down: the signature was not rebuilt."
+          elif [ "$code" != 0 ]; then
+            exit "$code"
+          fi
           git diff --exit-code examples
       - name: Repeat the published analyses
         run: >
