@@ -9,9 +9,10 @@
 # donors.tsv (donor, group, cov1..covK; K in 0..5; rows in counts order) and
 # signature.tsv (gene, direction in up/down; mapped genes only).
 # Score: stats/R/score.R (edgeR normLibSizes TMM, log2 CPM prior.count = 2,
-# mean(up) - mean(down)). Model: stats::lm(score ~ case + covariates) with
-# intercept; HC3 via sandwich::vcovHC(type = "HC3") (?sandwich::vcovHC);
-# two-sided t on the OLS residual df (?stats::qt, ?stats::pt).
+# mean(up) - mean(down)), minus the same difference in background genes of similar
+# expression (wb_control). Model: stats::lm(score ~ case + covariates) with
+# intercept; HC2 via sandwich::vcovHC(type = "HC2") (?sandwich::vcovHC);
+# two-sided t on Satterthwaite df for HC2 (Bell and McCaffrey 2002; wb_df).
 # Output: one tab-separated row, header estimate se df ci_low ci_high p_value
 # r_version edger_version sandwich_version. No donor-level output. Error
 # messages never contain input values.
@@ -92,7 +93,49 @@ wb_load <- function(dir) {
   list(counts = m, case = case, cov = cov, up = up, down = down)
 }
 
-# Shared OLS + HC3 fit with the v0.2 guards. X has intercept and "case".
+# Expression bins over all genes, shared with the random gene sets.
+WB_BINS <- 20L
+WB_BIN_GENES <- 50L
+wb_n_bins <- function(level) max(1L, min(WB_BINS, length(level) %/% WB_BIN_GENES))
+wb_bins <- function(level, bins)
+  ceiling(rank(level, ties.method = "first") * bins / length(level))
+
+# Score that background genes of similar expression would give each donor. Uneven
+# cells or reads move it as they move the signature (validation/verdict/README.md).
+# Fewer bins are used if one holding signature genes lacks background genes.
+WB_MIN_CONTROL <- 10L
+wb_control <- function(lc, up, down) {
+  iu <- match(up, rownames(lc)); id <- match(down, rownames(lc))
+  level <- rowMeans(lc)
+  bins <- wb_n_bins(level)
+  repeat {
+    bin <- wb_bins(level, bins)
+    pool <- tabulate(bin[-c(iu, id)], bins)
+    if (bins == 1L || all(pool[unique(bin[c(iu, id)])] >= WB_MIN_CONTROL)) break
+    bins <- bins %/% 2L
+  }
+  w <- tabulate(bin[iu], bins) / length(iu) - tabulate(bin[id], bins) / length(id)
+  g <- w[bin] / pool[bin]
+  g[c(iu, id)] <- 0
+  drop(crossprod(lc, g))
+}
+
+wb_score <- function(counts, up, down)
+  signature_score(counts, up, down) - wb_control(signature_logcpm(counts), up, down)
+
+# Satterthwaite df of the HC2 variance of the case coefficient under equal
+# variances: tr(MD)^2 / tr(MDMD), M = I - H, D = diag(a^2 / (1 - h)). It equals
+# the residual df in balanced two-group designs and is smaller otherwise.
+wb_df <- function(X) {
+  Q <- qr.Q(qr(X))
+  h <- rowSums(Q^2)
+  a <- drop(X %*% solve(crossprod(X)))[, "case"]
+  M <- diag(nrow(X)) - tcrossprod(Q)
+  d <- a^2 / (1 - h)
+  sum(a^2)^2 / sum(M^2 * outer(d, d))
+}
+
+# Shared OLS + HC2 fit with the v0.2 guards. X has intercept and "case".
 wb_core <- function(score, X) {
   if (!is.finite(stats::var(score)) || stats::var(score) <= 0)
     wb_fail("degenerate scores")
@@ -107,17 +150,19 @@ wb_core <- function(score, X) {
   r <- stats::residuals(lmf)
   if (sum(r^2) <= 1e-12 * sum((score - mean(score))^2) || all(abs(r) < 1e-12))
     wb_fail("degenerate residuals")
-  V <- sandwich::vcovHC(lmf, type = "HC3")
+  V <- sandwich::vcovHC(lmf, type = "HC2")
   est <- unname(stats::coef(lmf)["case"])
   se <- sqrt(unname(V["case", "case"]))
-  if (!is.finite(est) || !is.finite(se) || se <= 0) wb_fail("invalid HC3 fit")
+  if (!is.finite(est) || !is.finite(se) || se <= 0) wb_fail("invalid HC2 fit")
+  df <- wb_df(X)
+  if (!is.finite(df) || df <= 0) wb_fail("invalid degrees of freedom")
   q <- stats::qt(0.975, df)
   list(estimate = est, se = se, df = df,
        ci_low = est - q * se, ci_high = est + q * se)
 }
 
 wb_fit <- function(d) {
-  score <- tryCatch(signature_score(d$counts, d$up, d$down),
+  score <- tryCatch(wb_score(d$counts, d$up, d$down),
                     error = function(e) wb_fail("scoring failed"))
   if (!is.finite(stats::var(score)) || stats::var(score) <= 0)
     wb_fail("degenerate scores")

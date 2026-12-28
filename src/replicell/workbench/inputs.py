@@ -29,7 +29,8 @@ import numpy as np
 __all__ = ["METHOD_VERSION", "Prepared", "prepare"]
 
 METHOD_VERSION = (
-    "replicell-workbench-0.8/score-tmm-logcpm2-ols-hc3/robustness-1/diagnostics-2"
+    "replicell-workbench-0.9/score-tmm-logcpm2-control/ols-hc2-satterthwaite/"
+    "robustness-2/diagnostics-2"
 )
 
 MAX_TEXT_BYTES = 32 * 1024 * 1024
@@ -433,7 +434,7 @@ def prepare(payload: dict[str, object]) -> Prepared:
             )
     if df < 10:
         warnings.append(
-            "Few residual degrees of freedom (<10); HC3 inference may be unstable."
+            "Few residual degrees of freedom (<10); the interval may be unstable."
         )
 
     labels = {"title": title, "cell_type": cell_type, "expected": expected}

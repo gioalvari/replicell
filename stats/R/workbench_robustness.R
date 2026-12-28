@@ -2,8 +2,8 @@
 #
 # Requires wb_core()/wb_fail() from stats/workbench.R and signature_score()
 # from stats/R/score.R. Every refit reuses the v0.2 guards (rank, df >= 3,
-# leverage, degenerate scores/residuals, finite HC3), the same TMM/score and
-# HC3 + residual-t interval. Failures of a single variant or deletion are
+# leverage, degenerate scores/residuals, finite HC2), the same TMM/score and
+# HC2 interval. Failures of a single variant or deletion are
 # caught and reported as unavailable; nothing donor-level is returned.
 #
 # Planning (design only, ?stats::pt with ncp): under homoskedastic Gaussian
@@ -48,7 +48,7 @@ wb_loo <- function(d, primary_est) {
     keep <- seq_len(n)[-i]
     cs <- d$case[keep]
     if (sum(cs) < WB_LOO_MIN_ARM || sum(1 - cs) < WB_LOO_MIN_ARM) return(NA_real_)
-    s <- tryCatch(signature_score(d$counts[, keep, drop = FALSE], d$up, d$down),
+    s <- tryCatch(wb_score(d$counts[, keep, drop = FALSE], d$up, d$down),
                   error = function(e) NULL)
     if (is.null(s) || length(s) != length(keep) || any(!is.finite(s))) return(NA_real_)
     f <- wb_try_fit(unname(s), X[keep, , drop = FALSE])
@@ -78,7 +78,7 @@ wb_power <- function(d, s, df) {
 }
 
 wb_planning <- function(X) {
-  df <- nrow(X) - ncol(X)
+  df <- wb_df(X)
   s <- wb_design_s(X)
   hi <- 1
   while (wb_power(hi, s, df) < 0.8) {
@@ -94,7 +94,7 @@ wb_planning <- function(X) {
 }
 
 wb_robustness <- function(d, primary) {
-  score <- tryCatch(signature_score(d$counts, d$up, d$down),
+  score <- tryCatch(wb_score(d$counts, d$up, d$down),
                     error = function(e) wb_fail("scoring failed"))
   X <- cbind("(Intercept)" = 1, case = d$case, d$cov)
   list(variants = wb_variants(unname(score), d$case, d$cov),
