@@ -127,15 +127,16 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
   not overlap. You must confirm it.
 - The random-set check resamples genes, not people, so it is descriptive.
 - With few donors it misses many real differences. In
-  [our simulations](validation/verdict/README.md) on real heart donors, false alarms
-  were 3% to 5%, but with 6 donors per group, adjusting for age and sex, a clear
-  difference was found only 44% of the time. "Inconclusive" does not mean "not
+  our simulations on real [heart](validation/verdict/README.md) and
+  [blood](validation/blood/README.md) donors, false alarms were 3% to 6% (expected: 5%).
+  But with 6 donors per group a clear difference was found 82% of the time in healthy
+  blood, 63% in the heart and only 34% in lupus, where patients differ more. "Inconclusive" does not mean "not
   replicated".
-- With extremely uneven cell numbers (50 against 400 per donor) the verdict still leans
-  slightly: it wrongly put the group with fewer cells lower 3.3% of the time instead of
+- With extremely uneven cell numbers (50 against 400 per donor) the verdict still leaned
+  slightly in the heart, though not in blood: it wrongly put the group with fewer cells lower 3.3% of the time instead of
   2.5%. Version 0.9 reduced this error and made the verdict less cautious, so estimates
   differ slightly from older versions.
-- These error rates come from one tissue and the same 44 people.
+- These error rates come from two tissues, one cell type in each. They may differ elsewhere.
 - For comparison, testing single cells instead of donors gave false alarms
   [more than 90% of the time](validation/methods/README.md).
 - Uneven numbers of cells used to cause false alarms in the random-set check and in

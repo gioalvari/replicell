@@ -18,8 +18,9 @@ abstract: |
   simulations exposed defects when cell numbers differ between groups: false
   alarms reached 42% in a secondary check and 21% in the verdict for paired samples.
   Version 0.8 brought these rates to 6.8% or less, and version 0.9 made the main verdict
-  less cautious and less sensitive to uneven cells. All error rates come
-  from one tissue and mostly one signature.
+  less cautious and less sensitive to uneven cells. We then repeated the test, unchanged,
+  on blood monocytes from 92 healthy adults and 132 women with lupus: false alarms were
+  3% to 6%, within the limits fixed in advance.
 ---
 
 # Why this is needed
@@ -228,13 +229,31 @@ fell from 4.5% to 3.3%, which is still a small excess. When adjusting for age an
 few donors, the interval remains cautious. Most of the gain comes from using the allowed
 false alarms in full, not from a better ranking of results.
 
+# A second tissue
+
+The final version had been tuned and tested on the same heart patients. We therefore
+repeated the 28 scenarios on a tissue the project had never used: blood monocytes from
+92 healthy adults [@Gong_2025] and 132 women with lupus [@Perez_2022]. These are whole
+cells, from other laboratories. The signature has 172 genes that change in lupus. The
+method was not changed, and the limits were those already used for version 0.9.
+
+{{blood}}
+
+**Version 0.9 passed in both groups.** Total false alarms were 2.8% to 6.0% (Table 4).
+Two of the 68 separate "higher" and "lower" rates were slightly too high, both in lupus:
+3.3% and 3.2%, against an expected 2.5%. The random-gene check had no problem. The new
+version again found more true differences than version 0.8: 5.0 points more in healthy
+adults and 3.7 in lupus.
+
+**The number of donors needed depends on the disease.** With six donors per group, the
+same change was found 82% of the time in healthy adults and 34% in lupus, where patients
+differ much more in these genes. No single minimum number of donors fits every study.
+
 # Limits
 
-- **Narrow evidence.** The error rates come from one tissue, one cell type, one
-  protocol and the same 44 people, mostly with one long signature. They may differ
-  elsewhere.
-- **The final version was tuned and tested on the same people.** New draws of nuclei and new
-  splits do not replace a test in another tissue, which is the next step.
+- **Narrow evidence.** The error rates come from two tissues, with one cell type and one
+  main signature in each. They may differ elsewhere. Paired and pooled analyses were
+  tested only on heart data.
 - **Equal groups by construction.** The simulations do not include bias from drugs,
   tissue handling or cell labelling. Real case-control studies often have it, and the
   software cannot detect it.

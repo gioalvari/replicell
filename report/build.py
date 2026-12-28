@@ -250,6 +250,48 @@ def verdict() -> str:
     )
 
 
+def blood() -> str:
+    """Table of version 0.9 on the two groups of blood donors."""
+    res = load("validation/blood/results.json")
+    groups = {
+        "No true difference: false higher / lower (expected 2.5\\% each)": [
+            ("4 per group", "null-4"),
+            ("6 per group", "null-6"),
+            ("20 per group", "null-20"),
+            ("6 per group, adjusted", "null-6-adjusted"),
+            ("6 against 20, smaller group more variable", "null-6-vs-20-varied"),
+            ("10 per group, 50 against 400 cells", "null-50-400"),
+            ("10 per group, half the reads in cases", "null-half-reads"),
+        ],
+        "True difference of 1.0 log2 units per gene: found": [
+            ("4 per group", "effect-1-4"),
+            ("6 per group", "effect-1-6"),
+            ("10 per group", "effect-1-10"),
+            ("20 per group", "effect-1-20"),
+        ],
+    }
+    lines = []
+    for title, rows in groups.items():
+        lines.append(f"\\multicolumn{{3}}{{l}}{{\\textit{{{title}}}}} \\\\")
+        for name, key in rows:
+            keys = ("higher", "lower") if key.startswith("null") else ("higher",)
+            cells = [
+                " / ".join(
+                    f"{percent(res[g]['scenarios'][key]['new'][k][0])}\\%" for k in keys
+                )
+                for g in ("healthy", "lupus")
+            ]
+            lines.append(" & ".join([f"\\quad {name}", *cells]) + " \\\\")
+    return (
+        "\\begin{table}[H]\n\\centering\\small\n"
+        "\\caption{Version 0.9 on blood monocytes. Adjusted: age and sex (healthy "
+        "adults), age and ancestry (lupus).}\n"
+        "\\begin{tabular}{lrr}\\toprule\n & Healthy adults & Lupus "
+        "\\\\\\midrule\n" + "\n".join(lines) + "\n\\bottomrule\\end{tabular}\n"
+        "\\end{table}"
+    )
+
+
 def dumbbell(rows: list[tuple[str, float, float]], title: str, xlabel: str) -> str:
     """Before/after panel; values are percentages."""
     out = []
@@ -327,7 +369,7 @@ def defect() -> str:
 def main() -> None:
     """Fill the text with figures and write the PDF."""
     text = (HERE / "report.md").read_text()
-    for make in (heart, calibration, power, methods, defect, verdict):
+    for make in (heart, calibration, power, methods, defect, verdict, blood):
         mark = "{{" + make.__name__ + "}}"
         if text.count(mark) != 1:
             raise SystemExit(f"report.md must contain {mark} once")
