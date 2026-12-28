@@ -131,6 +131,54 @@ def calibration() -> str:
     )
 
 
+def methods() -> str:
+    """Table comparing Replicell with existing methods."""
+    res = load("validation/methods/results.json")
+    groups = {
+        "Do the groups differ?": [
+            ("Replicell", "replicell"),
+            ("Ordinary $t$ test, same score", "ordinary_t"),
+            ("Nucleus scores averaged per donor", "cell_mean"),
+            ("limma fry", "fry"),
+            ("Test across nuclei", "cell_test"),
+        ],
+        "Do these genes stand out?": [
+            ("Replicell, random genes", "replicell_random"),
+            ("limma camera, estimated correlation", "camera_estimated"),
+            ("limma camera, default correlation", "camera"),
+        ],
+    }
+    lines = []
+    for title, rows in groups.items():
+        lines.append(f"\\multicolumn{{5}}{{l}}{{\\textit{{{title}}}}} \\\\")
+        for name, key in rows:
+            rates = [
+                res["scenarios"][f"null-{n}"][key]["false_alarms"][0]
+                for n in (4, 6, 10, 20)
+            ]
+            uneven = res["scenarios"]["null-10-cells-50-vs-200"][key]
+            row = res["methods"][key]
+            cells = [
+                f"{percent(min(rates))} to {percent(max(rates))}\\%",
+                f"{percent(uneven['false_alarms'][0])}\\%",
+                f"{percent(row['average_found'])}\\%",
+                f"{percent(row['average_found_equal'])}\\%",
+            ]
+            lines.append(" & ".join([f"\\quad {name}", *cells]) + " \\\\")
+    return (
+        "\\begin{table}[H]\n\\centering\\small\n"
+        "\\caption{Replicell and existing methods on the same patients. Found: average "
+        "over eight scenarios with a true difference (4 to 20 donors per group, 0.5 "
+        "and 1.0 log2 units per gene). Equal alarms: the same, with every method set "
+        "to 5\\% false alarms.}\n"
+        "\\begin{tabular}{lrrrr}\\toprule\n & \\multicolumn{2}{c}{False alarms "
+        "(expected 5\\%)} & \\multicolumn{2}{c}{True differences} \\\\\n"
+        "Method & 4 to 20 donors & 50 / 200 nuclei & Found & Equal alarms "
+        "\\\\\\midrule\n" + "\n".join(lines) + "\n\\bottomrule\\end{tabular}\n"
+        "\\end{table}"
+    )
+
+
 def power() -> str:
     """Share of true differences found, by donors per group."""
     res = load("validation/calibration/results.json")
@@ -241,7 +289,7 @@ def defect() -> str:
 def main() -> None:
     """Fill the text with figures and write the PDF."""
     text = (HERE / "report.md").read_text()
-    for make in (heart, calibration, power, defect):
+    for make in (heart, calibration, power, methods, defect):
         mark = "{{" + make.__name__ + "}}"
         if text.count(mark) != 1:
             raise SystemExit(f"report.md must contain {mark} once")

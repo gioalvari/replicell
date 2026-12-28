@@ -2,7 +2,10 @@
 
 **When one group has fewer cells than the other, older versions of Replicell could
 raise false alarms. Version 0.8 corrects the random-gene check and the paired
-verdict. The verdict between different people was not affected.**
+verdict. The verdict between different people was not changed.**
+
+Later, the [comparison with other methods](../methods/README.md) found that this verdict
+also leans slightly to one side when cells are very uneven (4.5% instead of 2.5%).
 
 ## The problem
 
