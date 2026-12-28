@@ -151,7 +151,7 @@ function BalanceRow({ item, kind, paired }: { item: BalanceItem | null; kind: "c
           </dl>
           {item.flag && (
             <p className="notice notice--warn" role="note" data-testid="balance-flag">
-              {flagText(item, kind, paired)} This alone can move the score.{item.adjusted.status === "ok" ? " Compare the adjusted value above: a large change means the result leans on this difference." : ""}
+              {flagText(item, kind, paired)} This alone can move the score.{paired ? " In a paired design it can also cause a false verdict: do not rely on it." : " It also makes the comparison with random gene sets unreliable."}{item.adjusted.status === "ok" ? " Compare the adjusted value above: a large change means the result leans on this difference." : ""}
             </p>
           )}
         </>

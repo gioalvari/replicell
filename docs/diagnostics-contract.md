@@ -59,6 +59,9 @@ Location: single and paired results `result.diagnostics`; several cohorts
   `p_value <= 0.05` in 31% of 2,000 datasets without a group effect. Do not rely
   on it when `balance` shows very different cells per donor. See the
   [calibration study](../validation/calibration/README.md).
+- Known defect in paired designs: with the same imbalance the main estimate is
+  shifted and the verdict itself gave 22% false alarms in 2,000 simulated datasets
+  (two samples of the same donor, 10 pairs). `flag` marks the runs concerned.
 
 ### `balance`: cells and sequencing depth per donor
 

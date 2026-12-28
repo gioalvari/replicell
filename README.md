@@ -25,6 +25,8 @@ Research use only: it is not a diagnostic tool.
 
 ## How it works
 
+![How Replicell works: a published signature and cells from new people become one score per person; patients and controls are compared; the 95% interval gives the verdict, with three checks beside it](docs/how-it-works.svg)
+
 1. **Input.** Raw counts for one cell type, a table of donors (case or control,
    plus covariates such as age) and the signature (genes marked up or down).
    Counts can come from `.h5ad` files or CSV/TSV tables.
@@ -126,7 +128,11 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
   only 35% of the time. "Inconclusive" does not mean "not replicated".
 - The random-set check is unreliable when cases and controls have very different
   numbers of cells: with 50 against 200 it gave 31% false alarms instead of 5%.
-  The main verdict was not affected.
+  The main verdict was not affected when the groups are different people.
+- **In paired designs the main verdict is affected too.** With 50 against 200 cells
+  in two samples of the same donor, it reported a difference that was not there in
+  22% of simulations instead of 5%. Do not rely on a paired verdict when Replicell
+  flags uneven cells or depth. A fix is being tested.
 - The heart example can be rebuilt from public data. The diabetes one cannot:
   its gene mapping and protocol are private while data rights are reviewed.
 - The heart and diabetes examples support their signatures; we have no strong
