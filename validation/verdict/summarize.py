@@ -20,9 +20,9 @@ def level(rate: list[float], nominal: float) -> str:
     return "serious" if rate[0] > 1.5 * nominal else "problem"
 
 
-def main() -> None:
-    """Write every rate and the decision."""
-    data = pd.read_csv(sys.argv[1], sep="\t")
+def analyse(path: str) -> dict:
+    """Return every rate and the decision for one simulation file."""
+    data = pd.read_csv(path, sep="\t")
     result: dict[str, dict] = {}
     for name, rows in data.groupby("scenario", sort=False):
         ok = rows[rows.status == "ok"]
@@ -62,7 +62,7 @@ def main() -> None:
         "random_false_alarms": fine(random),
         "random_loss": gain("random_higher") >= -0.03,
     }
-    summary = {
+    return {
         "adopted": all(rules.values()),
         "rules": rules,
         "gain": {"verdict": gain("higher"), "random": gain("random_higher")},
@@ -72,6 +72,11 @@ def main() -> None:
         },
         "scenarios": result,
     }
+
+
+def main() -> None:
+    """Write every rate and the decision."""
+    summary = analyse(sys.argv[1])
     Path(sys.argv[2]).write_text(json.dumps(summary, indent=1) + "\n")
 
 

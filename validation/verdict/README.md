@@ -50,7 +50,8 @@ changes little: its rates stay at or below 5.5%, and it finds 0.7 points less.
 - **More true differences partly means more alarms.** The old interval raised too few;
   the new one uses the allowance it had left.
 - **Same patients.** The method was chosen on these 44 people. New nuclei draws do not
-  make this an independent test. A second tissue is needed.
+  make this an independent test. The later
+  [test on blood](../blood/README.md) is, and it confirmed the result.
 - **Estimates changed slightly**, because the score is now relative to similar genes.
 
 ## Several cohorts
