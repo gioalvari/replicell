@@ -6,6 +6,8 @@ import gzip
 import hashlib
 import io
 import re
+import sys
+import urllib.error
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
@@ -25,11 +27,18 @@ GTF = (
 CELL = "Fibroblasts"
 MAX_PADJ = 0.05
 MIN_ABS_LOG2FC = 1.0
+UNAVAILABLE = 75  # exit code when a source site is down
 
 
 def _get(url: str) -> bytes:
-    with urllib.request.urlopen(url, timeout=300) as r:  # noqa: S310 - fixed https
-        return r.read()
+    try:
+        with urllib.request.urlopen(url, timeout=300) as r:  # noqa: S310 - fixed https
+            return r.read()
+    except urllib.error.HTTPError as exc:
+        if exc.code < 500:
+            raise
+        print(f"source unavailable (HTTP {exc.code}): {url}", file=sys.stderr)
+        raise SystemExit(UNAVAILABLE) from None
 
 
 def gene_ids(gtf: bytes) -> dict[str, set[str]]:
