@@ -1,0 +1,690 @@
+{
+ "mathys": {
+  "Exc": {
+   "reading": "supported, much smaller",
+   "expected": 0.8525,
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 182,
+   "n_down": 549,
+   "estimate": 0.09906787994038843,
+   "se": 0.038747339928703446,
+   "ci_low": 0.02264196801369174,
+   "ci_high": 0.17549379186708514,
+   "df": 191.6857728103823,
+   "p_value": 0.01133926272535807,
+   "verdict": "supported",
+   "diagnostics": {
+    "version": 2,
+    "specificity": {
+     "status": "ok",
+     "call": "specific",
+     "n_sets": 2000,
+     "p_value": 0.02948525737131434,
+     "null_mean": 0.00019477385806539234,
+     "null_low": -0.012892695195352029,
+     "null_high": 0.012628005035183435,
+     "null_supported_rate": 0.0785
+    },
+    "balance": {
+     "depth": {
+      "case_median": 17450025.0,
+      "control_median": 20786952.5,
+      "ratio": 0.8394700954841745,
+      "low_donors": null,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.06963809300017412,
+       "ci_low": -0.0003067071364201701,
+       "ci_high": 0.13958289313676842
+      }
+     },
+     "cells": {
+      "case_median": 859.5,
+      "control_median": 970.0,
+      "ratio": 0.8860824742268041,
+      "low_donors": 0,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.08843346203545725,
+       "ci_low": 0.014853868660287164,
+       "ci_high": 0.16201305541062733
+      }
+     }
+    }
+   },
+   "protocol_sha256": "0bda330af1aa6af5054ecd92ba03461976f24a71464b1c5d4ccf2303bd2539be"
+  },
+  "Inh": {
+   "reading": "supported, much smaller",
+   "expected": 1.6035,
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 2,
+   "n_down": 50,
+   "estimate": 0.1564636105294691,
+   "se": 0.05889627856570559,
+   "ci_low": 0.04029558953099052,
+   "ci_high": 0.27263163152794767,
+   "df": 191.6857728103823,
+   "p_value": 0.008558646546398962,
+   "verdict": "supported",
+   "diagnostics": {
+    "version": 2,
+    "specificity": {
+     "status": "ok",
+     "call": "specific",
+     "n_sets": 2000,
+     "p_value": 0.01649175412293853,
+     "null_mean": 0.0008784418955042803,
+     "null_low": -0.12381166571984742,
+     "null_high": 0.10047019267341178,
+     "null_supported_rate": 0.074
+    },
+    "balance": {
+     "depth": {
+      "case_median": 8090670.5,
+      "control_median": 8872312.5,
+      "ratio": 0.9119009841008192,
+      "low_donors": null,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.14306802636405574,
+       "ci_low": 0.03405185352803912,
+       "ci_high": 0.25208419920007236
+      }
+     },
+     "cells": {
+      "case_median": 579.0,
+      "control_median": 596.5,
+      "ratio": 0.9706621961441744,
+      "low_donors": 0,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.15931175879119439,
+       "ci_low": 0.04786009580016473,
+       "ci_high": 0.270763421782224
+      }
+     }
+    }
+   },
+   "protocol_sha256": "9b59ecd5a4e320c2a1a31f501d128bdfb8d922f9a34cf7bf8ab4dc5602b8b710"
+  },
+  "Astro": {
+   "reading": "supported, much smaller",
+   "expected": 1.4061,
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 37,
+   "n_down": 31,
+   "estimate": 0.22898816741580522,
+   "se": 0.052426191960897574,
+   "ci_low": 0.12558185521919596,
+   "ci_high": 0.3323944796124145,
+   "df": 191.6857728103823,
+   "p_value": 2.0523290621803813e-05,
+   "verdict": "supported",
+   "diagnostics": {
+    "version": 2,
+    "specificity": {
+     "status": "ok",
+     "call": "specific",
+     "n_sets": 2000,
+     "p_value": 0.0029985007496251873,
+     "null_mean": -0.00012817734443673555,
+     "null_low": -0.04364958332193362,
+     "null_high": 0.04223856229242392,
+     "null_supported_rate": 0.1095
+    },
+    "balance": {
+     "depth": {
+      "case_median": 3937005.5,
+      "control_median": 3728934.0,
+      "ratio": 1.0557991908679532,
+      "low_donors": null,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.22898634315407035,
+       "ci_low": 0.12541505710785053,
+       "ci_high": 0.3325576292002902
+      }
+     },
+     "cells": {
+      "case_median": 526.5,
+      "control_median": 499.0,
+      "ratio": 1.0551102204408818,
+      "low_donors": 0,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.22923438801070975,
+       "ci_low": 0.12511387619083453,
+       "ci_high": 0.33335489983058497
+      }
+     }
+    }
+   },
+   "protocol_sha256": "002a1923899cce193aa220e77cbd4aea1fa22062c6dd32e158fcdf4a87ce4524"
+  },
+  "Oligo": {
+   "reading": "supported, much smaller",
+   "expected": 0.9185,
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 100,
+   "n_down": 67,
+   "estimate": 0.13649960668370104,
+   "se": 0.05208509418250278,
+   "ci_low": 0.03376608154338931,
+   "ci_high": 0.23923313182401276,
+   "df": 191.6857728103823,
+   "p_value": 0.00947842723640585,
+   "verdict": "supported",
+   "diagnostics": {
+    "version": 2,
+    "specificity": {
+     "status": "ok",
+     "call": "specific",
+     "n_sets": 2000,
+     "p_value": 0.014992503748125937,
+     "null_mean": -0.0006382947539244738,
+     "null_low": -0.020482300846717906,
+     "null_high": 0.020407293454067985,
+     "null_supported_rate": 0.0595
+    },
+    "balance": {
+     "depth": {
+      "case_median": 8302636.0,
+      "control_median": 8376520.0,
+      "ratio": 0.9911796306819538,
+      "low_donors": null,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.13855069919908783,
+       "ci_low": 0.03640469901117224,
+       "ci_high": 0.24069669938700342
+      }
+     },
+     "cells": {
+      "case_median": 1786.5,
+      "control_median": 1916.0,
+      "ratio": 0.93241127348643,
+      "low_donors": 0,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.1423545882865193,
+       "ci_low": 0.04175914163927391,
+       "ci_high": 0.2429500349337647
+      }
+     }
+    }
+   },
+   "protocol_sha256": "a5c1217fd865b876924d419470adccebef57a3752fd63f69310b75e754382867"
+  },
+  "OPC": {
+   "reading": "not replicated",
+   "expected": 1.318,
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 10,
+   "n_down": 18,
+   "estimate": 0.02580576089542388,
+   "se": 0.04803516098820325,
+   "ci_low": -0.06893960716917452,
+   "ci_high": 0.12055112896002229,
+   "df": 191.6857728103823,
+   "p_value": 0.5917342418497332,
+   "verdict": "inconclusive",
+   "diagnostics": {
+    "version": 2,
+    "specificity": {
+     "status": "ok",
+     "call": "not_specific",
+     "n_sets": 2000,
+     "p_value": 0.31634182908545727,
+     "null_mean": -0.00034035427055242965,
+     "null_low": -0.04743383852753995,
+     "null_high": 0.044568981061370715,
+     "null_supported_rate": 0.033
+    },
+    "balance": {
+     "depth": {
+      "case_median": 1341253.5,
+      "control_median": 1412974.5,
+      "ratio": 0.9492411221858569,
+      "low_donors": null,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.025555387196238392,
+       "ci_low": -0.07032723407582758,
+       "ci_high": 0.12143800846830438
+      }
+     },
+     "cells": {
+      "case_median": 190.0,
+      "control_median": 216.0,
+      "ratio": 0.8796296296296297,
+      "low_donors": 0,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.025941461917380584,
+       "ci_low": -0.06950124997051287,
+       "ci_high": 0.12138417380527404
+      }
+     }
+    }
+   },
+   "protocol_sha256": "9f0eac11e6c4421d641b13879557a231c1166b784205114bd0e899f83291a1fd"
+  },
+  "Micro": {
+   "reading": "not replicated",
+   "expected": 2.3176,
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 22,
+   "n_down": 13,
+   "estimate": 0.05412702156838567,
+   "se": 0.073673333019101,
+   "ci_low": -0.09118751282350895,
+   "ci_high": 0.1994415559602803,
+   "df": 191.6857728103823,
+   "p_value": 0.4634264667084186,
+   "verdict": "inconclusive",
+   "diagnostics": {
+    "version": 2,
+    "specificity": {
+     "status": "ok",
+     "call": "not_specific",
+     "n_sets": 2000,
+     "p_value": 0.32033983008495753,
+     "null_mean": -0.00037124481612276964,
+     "null_low": -0.06707715556456843,
+     "null_high": 0.06453155146843824,
+     "null_supported_rate": 0.0915
+    },
+    "balance": {
+     "depth": {
+      "case_median": 873578.5,
+      "control_median": 691130.0,
+      "ratio": 1.263985791385123,
+      "low_donors": null,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.053676181469310094,
+       "ci_low": -0.09083865084840291,
+       "ci_high": 0.19819101378702308
+      }
+     },
+     "cells": {
+      "case_median": 235.0,
+      "control_median": 197.5,
+      "ratio": 1.1898734177215189,
+      "low_donors": 0,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.058470855609142225,
+       "ci_low": -0.08686758498847988,
+       "ci_high": 0.20380929620676433
+      }
+     }
+    }
+   },
+   "protocol_sha256": "009cec016a19bd53337ad014ef85b6a2dd28ccb86a6f7b79632d0439b2ddda11"
+  }
+ },
+ "comparison": {
+  "Exc": {
+   "reading": "supported, much smaller",
+   "expected": 1.0542,
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 182,
+   "n_down": 549,
+   "estimate": 0.17501104844477913,
+   "se": 0.04500642556159346,
+   "ci_low": 0.0862396096199496,
+   "ci_high": 0.2637824872696087,
+   "df": 191.6857728103823,
+   "p_value": 0.0001389310611353643,
+   "verdict": "supported",
+   "diagnostics": {
+    "version": 2,
+    "specificity": {
+     "status": "ok",
+     "call": "specific",
+     "n_sets": 2000,
+     "p_value": 0.0004997501249375312,
+     "null_mean": 0.00035164621743637045,
+     "null_low": -0.01723883450486309,
+     "null_high": 0.018064813086359224,
+     "null_supported_rate": 0.059
+    },
+    "balance": {
+     "depth": {
+      "case_median": 17450025.0,
+      "control_median": 20786952.5,
+      "ratio": 0.8394700954841745,
+      "low_donors": null,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.14845177769932671,
+       "ci_low": 0.06372612689870563,
+       "ci_high": 0.2331774284999478
+      }
+     },
+     "cells": {
+      "case_median": 859.5,
+      "control_median": 970.0,
+      "ratio": 0.8860824742268041,
+      "low_donors": 0,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.16371478398255057,
+       "ci_low": 0.07766120530568678,
+       "ci_high": 0.24976836265941438
+      }
+     }
+    }
+   },
+   "protocol_sha256": "e5d3de6eb4390e3f5a0032c8f6258364b090e19599cf9d5fb2ad6df0ee2cb82d"
+  },
+  "Inh": {
+   "reading": "not replicated",
+   "expected": 3.6501,
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 2,
+   "n_down": 50,
+   "estimate": 0.0456437330852735,
+   "se": 0.182496423589803,
+   "ci_low": -0.31431531499067844,
+   "ci_high": 0.4056027811612255,
+   "df": 191.6857728103823,
+   "p_value": 0.8027720252267299,
+   "verdict": "inconclusive",
+   "diagnostics": {
+    "version": 2,
+    "specificity": {
+     "status": "ok",
+     "call": "not_specific",
+     "n_sets": 2000,
+     "p_value": 0.42128935532233885,
+     "null_mean": 0.0018572766316799045,
+     "null_low": -0.1720935866982943,
+     "null_high": 0.17649467752975465,
+     "null_supported_rate": 0.048
+    },
+    "balance": {
+     "depth": {
+      "case_median": 8090670.5,
+      "control_median": 8872312.5,
+      "ratio": 0.9119009841008192,
+      "low_donors": null,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.05534025070609607,
+       "ci_low": -0.30199642078219585,
+       "ci_high": 0.41267692219438795
+      }
+     },
+     "cells": {
+      "case_median": 579.0,
+      "control_median": 596.5,
+      "ratio": 0.9706621961441744,
+      "low_donors": 0,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.0474393320524257,
+       "ci_low": -0.3133955902005332,
+       "ci_high": 0.40827425430538467
+      }
+     }
+    }
+   },
+   "protocol_sha256": "38201464d494d1351752acf64390d7d9d48bb06d54476ecb4e4611db5d703f1d"
+  },
+  "Astro": {
+   "reading": "supported, much smaller",
+   "expected": 2.3295,
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 37,
+   "n_down": 31,
+   "estimate": 0.23300410728103083,
+   "se": 0.05711501744913119,
+   "ci_low": 0.1203494759878651,
+   "ci_high": 0.34565873857419654,
+   "df": 191.6857728103823,
+   "p_value": 6.613618823911598e-05,
+   "verdict": "supported",
+   "diagnostics": {
+    "version": 2,
+    "specificity": {
+     "status": "ok",
+     "call": "specific",
+     "n_sets": 2000,
+     "p_value": 0.0009995002498750624,
+     "null_mean": 0.00010635403419346192,
+     "null_low": -0.055282719639475314,
+     "null_high": 0.058102052302182614,
+     "null_supported_rate": 0.0725
+    },
+    "balance": {
+     "depth": {
+      "case_median": 3937005.5,
+      "control_median": 3728934.0,
+      "ratio": 1.0557991908679532,
+      "low_donors": null,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.23300455349939345,
+       "ci_low": 0.12008701335634413,
+       "ci_high": 0.34592209364244275
+      }
+     },
+     "cells": {
+      "case_median": 526.5,
+      "control_median": 499.0,
+      "ratio": 1.0551102204408818,
+      "low_donors": 0,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.23338098294484366,
+       "ci_low": 0.1212590976089928,
+       "ci_high": 0.34550286828069454
+      }
+     }
+    }
+   },
+   "protocol_sha256": "ee32a51f251607b97315575432fbf8fe5c33826422b2ab86034c8050bd17ae95"
+  },
+  "Oligo": {
+   "reading": "supported, much smaller",
+   "expected": 1.5259,
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 100,
+   "n_down": 67,
+   "estimate": 0.1057679096542546,
+   "se": 0.05029568633601982,
+   "ci_low": 0.00656384296781054,
+   "ci_high": 0.20497197634069866,
+   "df": 191.6857728103823,
+   "p_value": 0.03677777535186083,
+   "verdict": "supported",
+   "diagnostics": {
+    "version": 2,
+    "specificity": {
+     "status": "ok",
+     "call": "specific",
+     "n_sets": 2000,
+     "p_value": 0.03648175912043978,
+     "null_mean": 0.0006163607369980511,
+     "null_low": -0.030231684567035233,
+     "null_high": 0.030867055648618302,
+     "null_supported_rate": 0.05
+    },
+    "balance": {
+     "depth": {
+      "case_median": 8302636.0,
+      "control_median": 8376520.0,
+      "ratio": 0.9911796306819538,
+      "low_donors": null,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.10725119215428904,
+       "ci_low": 0.007998518561520201,
+       "ci_high": 0.20650386574705787
+      }
+     },
+     "cells": {
+      "case_median": 1786.5,
+      "control_median": 1916.0,
+      "ratio": 0.93241127348643,
+      "low_donors": 0,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.1069770963958877,
+       "ci_low": 0.007860469695746844,
+       "ci_high": 0.20609372309602858
+      }
+     }
+    }
+   },
+   "protocol_sha256": "dacebdf1fee674980d5e31eb94de448578ef697da1980101b6cb39f788e563d2"
+  },
+  "OPC": {
+   "reading": "not replicated",
+   "expected": 1.937,
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 10,
+   "n_down": 18,
+   "estimate": 0.08653571533494737,
+   "se": 0.057854156464188046,
+   "ci_low": -0.027576806315860014,
+   "ci_high": 0.20064823698575476,
+   "df": 191.6857728103823,
+   "p_value": 0.1363617638778666,
+   "verdict": "inconclusive",
+   "diagnostics": {
+    "version": 2,
+    "specificity": {
+     "status": "ok",
+     "call": "not_specific",
+     "n_sets": 2000,
+     "p_value": 0.08895552223888056,
+     "null_mean": -0.001262523962471813,
+     "null_low": -0.06891278763543776,
+     "null_high": 0.07020558054935108,
+     "null_supported_rate": 0.041
+    },
+    "balance": {
+     "depth": {
+      "case_median": 1341253.5,
+      "control_median": 1412974.5,
+      "ratio": 0.9492411221858569,
+      "low_donors": null,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.0870322086920141,
+       "ci_low": -0.026964132798450932,
+       "ci_high": 0.20102855018247912
+      }
+     },
+     "cells": {
+      "case_median": 190.0,
+      "control_median": 216.0,
+      "ratio": 0.8796296296296297,
+      "low_donors": 0,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.08453028048593607,
+       "ci_low": -0.029410699910094262,
+       "ci_high": 0.1984712608819664
+      }
+     }
+    }
+   },
+   "protocol_sha256": "cfafe41a8114a4047e0ea56faaa413ac474d236ccdfedc53ad03178627cc8a37"
+  },
+  "Micro": {
+   "reading": "supported, much smaller",
+   "expected": 2.1694,
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 22,
+   "n_down": 13,
+   "estimate": 0.26023889629443564,
+   "se": 0.06705033080145076,
+   "ci_low": 0.1279876840585348,
+   "ci_high": 0.3924901085303365,
+   "df": 191.6857728103823,
+   "p_value": 0.00014287089738051367,
+   "verdict": "supported",
+   "diagnostics": {
+    "version": 2,
+    "specificity": {
+     "status": "ok",
+     "call": "specific",
+     "n_sets": 2000,
+     "p_value": 0.0004997501249375312,
+     "null_mean": -0.00040049451116168047,
+     "null_low": -0.07388582664196802,
+     "null_high": 0.07606193029794747,
+     "null_supported_rate": 0.0565
+    },
+    "balance": {
+     "depth": {
+      "case_median": 873578.5,
+      "control_median": 691130.0,
+      "ratio": 1.263985791385123,
+      "low_donors": null,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.25361821308186144,
+       "ci_low": 0.12672446707576748,
+       "ci_high": 0.38051195908795543
+      }
+     },
+     "cells": {
+      "case_median": 235.0,
+      "control_median": 197.5,
+      "ratio": 1.1898734177215189,
+      "low_donors": 0,
+      "flag": false,
+      "adjusted": {
+       "status": "ok",
+       "estimate": 0.26304127931680016,
+       "ci_low": 0.13608684165143023,
+       "ci_high": 0.38999571698217006
+      }
+     }
+    }
+   },
+   "protocol_sha256": "de1b1da06dbc6d706935a30e2c40d7e18347713ca0a2918e2eb099077ad936ef"
+  }
+ }
+}

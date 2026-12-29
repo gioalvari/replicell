@@ -292,6 +292,38 @@ def blood() -> str:
     )
 
 
+def alzheimer() -> str:
+    """Table of the Alzheimer gene lists in the test cohort."""
+    res = load("examples/alzheimer/results.json")
+    names = {
+        "Exc": "Excitatory neurons (main)",
+        "Inh": "Inhibitory neurons",
+        "Astro": "Astrocytes",
+        "Oligo": "Oligodendrocytes",
+        "OPC": "Oligodendrocyte precursors",
+        "Micro": "Microglia",
+    }
+    titles = {"mathys": "Published lists", "comparison": "Comparison lists"}
+    lines = []
+    for key, title in titles.items():
+        lines.append(f"\\multicolumn{{4}}{{l}}{{\\textit{{{title}}}}} \\\\")
+        for cell_type, name in names.items():
+            r = res[key][cell_type]
+            low = f"{r['ci_low']:.2f}".replace("-", "$-$")
+            lines.append(
+                f"\\quad {name} & {r['expected']:.2f} & {r['estimate']:.2f} "
+                f"({low} to {r['ci_high']:.2f}) & {r['reading'].capitalize()} \\\\"
+            )
+    return (
+        "\\begin{table}[H]\n\\centering\\small\n"
+        "\\caption{Alzheimer gene lists in 100 patients and 100 controls: difference "
+        "in log2 units (95\\% interval). Expected: average change in the original "
+        "study.}\n\\begin{tabular}{lrrl}\\toprule\n & Expected & Measured & Reading "
+        "\\\\\\midrule\n" + "\n".join(lines) + "\n\\bottomrule\\end{tabular}\n"
+        "\\end{table}"
+    )
+
+
 def dumbbell(rows: list[tuple[str, float, float]], title: str, xlabel: str) -> str:
     """Before/after panel; values are percentages."""
     out = []
@@ -369,7 +401,7 @@ def defect() -> str:
 def main() -> None:
     """Fill the text with figures and write the PDF."""
     text = (HERE / "report.md").read_text()
-    for make in (heart, calibration, power, methods, defect, verdict, blood):
+    for make in (heart, calibration, power, methods, defect, verdict, blood, alzheimer):
         mark = "{{" + make.__name__ + "}}"
         if text.count(mark) != 1:
             raise SystemExit(f"report.md must contain {mark} once")
