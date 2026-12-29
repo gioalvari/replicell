@@ -174,6 +174,14 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
 | `workbench/` | Browser interface (React, TypeScript) |
 | `tests/` | Tests, on synthetic data only |
 
+## Cite
+
+Alvari, G. (2026). *Replicell* (version 0.9.0). Zenodo.
+<https://doi.org/10.5281/zenodo.25751933>
+
+To cite the project in general, use <https://doi.org/10.5281/zenodo.25751932>, which always
+leads to the latest version.
+
 ## License
 
 The **code** is licensed under Apache 2.0. The license does **not** cover the
