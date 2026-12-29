@@ -54,6 +54,140 @@ def labels(names: list[str]) -> str:
     )
 
 
+def diagram() -> str:
+    """Draw the method as four steps and three checks."""
+    steps = [
+        (
+            "1. Start",
+            "A published list of genes, up or down, and cells from new people",
+        ),
+        ("2. Count people", "Add up the cells of each person"),
+        ("3. Score", "Up genes minus down genes: one number per person"),
+        ("4. Compare", "Patients minus controls, with a 95\\% interval"),
+    ]
+    out = []
+    for i, (title, text) in enumerate(steps):
+        x = 4.15 * i
+        out.append(
+            f"\\node[box] (s{i}) at ({x},0) {{\\begin{{minipage}}[t][1.95cm][t]"
+            f"{{3.05cm}}\\raggedright\\textbf{{\\textcolor{{{BLUE}}}{{{title}}}}}"
+            f"\\\\[3pt] {text}\\end{{minipage}}}};"
+        )
+        if i:
+            out.append(f"\\draw[arrow] (s{i - 1}) -- (s{i});")
+    # Three intervals against zero.
+    verdicts = [
+        ("Supported", "interval on the expected side", 0.35, 1.15, BLUE),
+        ("Inconclusive", "interval includes zero", -0.45, 0.45, GREY),
+        ("Opposite", "interval on the other side", -1.15, -0.35, ORANGE),
+    ]
+    out.append("\\node[anchor=west] at (-1.75,-1.75) {\\textbf{The answer}};")
+    out.append("\\draw[gray, dashed] (1.0,-2.0) -- (1.0,-3.75) node[below] {zero};")
+    for i, (name, text, low, high, color) in enumerate(verdicts):
+        y = -2.25 - 0.6 * i
+        out.append(
+            f"\\draw[{color}, line width=1.6pt] ({1 + low},{y}) -- ({1 + high},{y});"
+            f"\\fill[{color}] ({1 + (low + high) / 2},{y}) circle (2.4pt);"
+            f"\\node[anchor=west] at (2.3,{y}) {{\\textbf{{{name}}}: {text}}};"
+        )
+    out.append(
+        "\\node[anchor=north west, text width=4.9cm] at (9.1,-1.5) "
+        "{\\textbf{Three checks beside it}\\\\[3pt] "
+        "Do random genes do the same?\\\\[2pt] "
+        "Do the groups have similar cells and reads?\\\\[2pt] "
+        "Does it depend on one person?};"
+    )
+    body = (
+        "\\begin{tikzpicture}[font=\\small, box/.style={draw=gray!60, rounded "
+        "corners=3pt, text width=3.05cm, minimum height=2.3cm, align=left, "
+        "inner sep=5pt}, arrow/.style={->, thick, gray}]"
+        + "\n".join(out)
+        + "\\end{tikzpicture}"
+    )
+    return figure(body, "How Replicell works. The checks never change the answer.")
+
+
+def steps() -> str:
+    """Table following one gene and two people through the method."""
+    res = load("report/worked-example.json")
+    pair = [res["groups"][g]["example"] for g in ("patients", "controls")]
+
+    def signed(value: float) -> str:
+        return f"{value:.2f}".replace("-", "$-$")
+
+    gene = f"\\textit{{{res['gene']}}}"
+    rows = [
+        (
+            f"1. Reads of {gene}, all nuclei added up",
+            [f"{p['reads']:,.0f}" for p in pair],
+        ),
+        ("\\phantom{1. }Reads of all genes", [f"{p['total']:,.0f}" for p in pair]),
+        (f"2. {gene}, log2 reads per million", [signed(p["gene"]) for p in pair]),
+        ("3. Similar genes, average", [signed(p["similar"]) for p in pair]),
+        (
+            f"\\phantom{{3. }}{gene} minus similar genes",
+            [signed(p["gene"] - p["similar"]) for p in pair],
+        ),
+        ("4. Average of the 408 up genes", [signed(p["up"]) for p in pair]),
+        (
+            "\\phantom{4. }Average of the 279 down genes",
+            [signed(p["down"]) for p in pair],
+        ),
+        (
+            "\\phantom{4. }\\textbf{Score:} up minus down",
+            [f"\\textbf{{{signed(p['score'])}}}" for p in pair],
+        ),
+    ]
+    lines = [" & ".join([name, *cells]) + " \\\\" for name, cells in rows]
+    return (
+        "\\begin{table}[H]\n\\centering\\small\n"
+        "\\caption{From reads to score in two real people. Reads per million are "
+        "corrected for differences in RNA composition (Appendix A).}\n"
+        "\\begin{tabular}{lrr}\\toprule\nStep & A patient & A control "
+        "\\\\\\midrule\n" + "\n".join(lines) + "\n\\bottomrule\\end{tabular}\n"
+        "\\end{table}"
+    )
+
+
+def difference() -> str:
+    """Difference between the average scores of the worked example."""
+    groups = load("report/worked-example.json")["groups"]
+    return f"{groups['patients']['mean'] - groups['controls']['mean']:.2f}"
+
+
+def people() -> str:
+    """Scores of all the people in the heart example."""
+    groups = load("report/worked-example.json")["groups"]
+    out = []
+    for y, name, color in ((2, "patients", BLUE), (1, "controls", ORANGE)):
+        group = groups[name]
+        # Spread the points in a fixed pattern so that they do not hide each other.
+        pts = " ".join(
+            f"({v:.4f},{y + (0, 0.16, -0.16)[i % 3]:.2f})"
+            for i, v in enumerate(group["scores"])
+        )
+        out.append(
+            f"\\addplot[{color}, only marks, mark=*, mark size=1.7pt, opacity=0.65] "
+            f"coordinates {{{pts}}};"
+            f"\\draw[{color}, very thick] (axis cs:{group['mean']:.4f},{y - 0.34}) -- "
+            f"(axis cs:{group['mean']:.4f},{y + 0.34});"
+        )
+    n = {k: len(v["scores"]) for k, v in groups.items()}
+    names = [f"{n['patients']} patients", f"{n['controls']} controls"]
+    body = (
+        "\\begin{tikzpicture}\\begin{axis}[width=12cm, height=3.7cm, xmin=-1.8, "
+        "xmax=1.8, axis x line*=bottom, axis y line*=left, "
+        f"xlabel={{Score (log2 units)}}, {labels(names)}]"
+        + "\n".join(out)
+        + "\\end{axis}\\end{tikzpicture}"
+    )
+    return figure(
+        body,
+        "One point per person. Vertical lines: group averages. The height of the "
+        "points within a group has no meaning.",
+    ).replace("[H]", "[tbp]")  # may move to the next page
+
+
 def heart() -> str:
     """Forest plot of the five heart analyses."""
     res = load("examples/heart-dcm/results.json")
@@ -180,35 +314,81 @@ def methods() -> str:
 
 
 def power() -> str:
-    """Share of true differences found, by donors per group."""
-    res = load("validation/calibration/results.json")
-    curves = []
-    for size, color, mark, name in (
-        ("1", BLUE, "*", "Larger difference (score 0.70)"),
-        ("0.5", ORANGE, "square*", "Smaller difference (score 0.36)"),
-    ):
-        pts = " ".join(
-            f"({n},{100 * res[f'effect-{size}-{n}']['supported'][0]:.2f})"
-            for n in (4, 6, 10, 20)
+    """Share of true differences found by the current version."""
+    heart_res = load("validation/verdict/results.json")["scenarios"]
+    blood_res = load("validation/blood/results.json")
+    panels = []
+    for size, title in (("1", "Larger change"), ("0.5", "Smaller change")):
+        curves = []
+        for res, color, mark, name in (
+            (blood_res["healthy"]["scenarios"], GREY, "triangle*", "Healthy blood"),
+            (heart_res, BLUE, "*", "Heart"),
+            (blood_res["lupus"]["scenarios"], ORANGE, "square*", "Lupus blood"),
+        ):
+            pts = " ".join(
+                f"({n},{100 * res[f'effect-{size}-{n}']['new']['higher'][0]:.2f})"
+                for n in (4, 6, 10, 20)
+            )
+            curves.append(
+                f"\\addplot[{color}, thick, mark={mark}] coordinates {{{pts}}};"
+            )
+            if size == "0.5":
+                curves.append(f"\\addlegendentry{{{name}}}")
+        ylabel = "ylabel={Differences found (\\%)}, " if size == "1" else ""
+        panels.append(
+            "\\begin{tikzpicture}[baseline=(current axis.south)]"
+            "\\begin{axis}[width=6.4cm, height=5.2cm, xmin=3, "
+            "xmax=21, ymin=0, ymax=105, xtick={4,6,10,20}, ytick={0,25,50,75,100}, "
+            f"title={{{title}}}, xlabel={{People per group}}, {ylabel}"
+            "ymajorgrids, grid style={gray!20}, axis x line*=bottom, "
+            "axis y line*=left, legend pos=outer north east, legend cell align=left]"
+            + "\n".join(curves)
+            + "\\end{axis}\\end{tikzpicture}"
         )
-        curves.append(
-            f"\\addplot[{color}, thick, mark={mark}] coordinates {{{pts}}};"
-            f"\\addlegendentry{{{name}}}"
-        )
-    body = (
-        "\\begin{tikzpicture}\\begin{axis}[width=9.5cm, height=5.4cm, xmin=3, "
-        "xmax=21, ymin=0, ymax=105, xtick={4,6,10,20}, ytick={0,25,50,75,100}, "
-        "xlabel={Donors per group}, ylabel={Differences found (\\%)}, "
-        "ymajorgrids, grid style={gray!20}, axis x line*=bottom, axis y line*=left, "
-        "legend pos=outer north east, legend cell align=left]"
-        + "\n".join(curves)
-        + "\\end{axis}\\end{tikzpicture}"
-    )
     return figure(
-        body,
-        "How often a true difference is reported as supported. Genes were changed by "
-        "1.0 and 0.5 log2 units; the average score is smaller because weakly "
-        "expressed genes change less on this scale. The heart example measured 1.27.",
+        "\\hfill ".join(panels),
+        "How often version 0.9 finds a true difference. Each gene was changed by 1.0 "
+        "(left) or 0.5 (right) log2 units. No adjustment for age or sex.",
+    )
+
+
+def errors() -> str:
+    """Table of false alarms of the current version in the three groups of donors."""
+    blood_res = load("validation/blood/results.json")
+    sources = [
+        load("validation/verdict/results.json")["scenarios"],
+        blood_res["healthy"]["scenarios"],
+        blood_res["lupus"]["scenarios"],
+    ]
+    rows = [
+        ("4 per group", "null-4"),
+        ("6 per group", "null-6"),
+        ("20 per group", "null-20"),
+        ("6 per group, adjusted", "null-6-adjusted"),
+        ("6 against 20, smaller group more variable", "null-6-vs-20-varied"),
+        ("10 per group, 50 against 200 cells", "null-50-200"),
+        ("10 per group, 50 against 400 cells", "null-50-400"),
+        ("10 per group, half the reads in cases", "null-half-reads"),
+    ]
+    lines = []
+    for name, key in rows:
+        cells = [
+            " / ".join(
+                f"{percent(res[key]['new'][side][0])}\\%"
+                for side in ("higher", "lower")
+            )
+            for res in sources
+        ]
+        lines.append(" & ".join([name, *cells]) + " \\\\")
+    return (
+        "\\begin{table}[H]\n\\centering\\small\n"
+        "\\caption{False alarms of version 0.9 when there is no true difference: cases "
+        "wrongly higher / lower (expected 2.5\\% each). Rows: people per group and "
+        "data quality. Adjusted: for age and sex, or age and ancestry in lupus. "
+        "For 2,000 repeats the simulation error is about 0.3 points.}\n"
+        "\\begin{tabular}{lrrr}\\toprule\n & Heart & Healthy blood & Lupus blood "
+        "\\\\\\midrule\n" + "\n".join(lines) + "\n\\bottomrule\\end{tabular}\n"
+        "\\end{table}"
     )
 
 
@@ -245,48 +425,6 @@ def verdict() -> str:
         "\\begin{table}[H]\n\\centering\\small\n"
         "\\caption{Versions 0.8 and 0.9 on the same random splits.}\n"
         "\\begin{tabular}{lrr}\\toprule\n & Version 0.8 & Version 0.9 "
-        "\\\\\\midrule\n" + "\n".join(lines) + "\n\\bottomrule\\end{tabular}\n"
-        "\\end{table}"
-    )
-
-
-def blood() -> str:
-    """Table of version 0.9 on the two groups of blood donors."""
-    res = load("validation/blood/results.json")
-    groups = {
-        "No true difference: false higher / lower (expected 2.5\\% each)": [
-            ("4 per group", "null-4"),
-            ("6 per group", "null-6"),
-            ("20 per group", "null-20"),
-            ("6 per group, adjusted", "null-6-adjusted"),
-            ("6 against 20, smaller group more variable", "null-6-vs-20-varied"),
-            ("10 per group, 50 against 400 cells", "null-50-400"),
-            ("10 per group, half the reads in cases", "null-half-reads"),
-        ],
-        "True difference of 1.0 log2 units per gene: found": [
-            ("4 per group", "effect-1-4"),
-            ("6 per group", "effect-1-6"),
-            ("10 per group", "effect-1-10"),
-            ("20 per group", "effect-1-20"),
-        ],
-    }
-    lines = []
-    for title, rows in groups.items():
-        lines.append(f"\\multicolumn{{3}}{{l}}{{\\textit{{{title}}}}} \\\\")
-        for name, key in rows:
-            keys = ("higher", "lower") if key.startswith("null") else ("higher",)
-            cells = [
-                " / ".join(
-                    f"{percent(res[g]['scenarios'][key]['new'][k][0])}\\%" for k in keys
-                )
-                for g in ("healthy", "lupus")
-            ]
-            lines.append(" & ".join([f"\\quad {name}", *cells]) + " \\\\")
-    return (
-        "\\begin{table}[H]\n\\centering\\small\n"
-        "\\caption{Version 0.9 on blood monocytes. Adjusted: age and sex (healthy "
-        "adults), age and ancestry (lupus).}\n"
-        "\\begin{tabular}{lrr}\\toprule\n & Healthy adults & Lupus "
         "\\\\\\midrule\n" + "\n".join(lines) + "\n\\bottomrule\\end{tabular}\n"
         "\\end{table}"
     )
@@ -401,11 +539,27 @@ def defect() -> str:
 def main() -> None:
     """Fill the text with figures and write the PDF."""
     text = (HERE / "report.md").read_text()
-    for make in (heart, calibration, power, methods, defect, verdict, blood, alzheimer):
+    makers = (
+        diagram,
+        steps,
+        people,
+        heart,
+        errors,
+        power,
+        methods,
+        alzheimer,
+        calibration,
+        defect,
+        verdict,
+    )
+    for make in (*makers, difference):
         mark = "{{" + make.__name__ + "}}"
         if text.count(mark) != 1:
             raise SystemExit(f"report.md must contain {mark} once")
-        text = text.replace(mark, f"```{{=latex}}\n{make()}\n```")
+        value = make()
+        if make is not difference:
+            value = f"```{{=latex}}\n{value}\n```"
+        text = text.replace(mark, value)
     with tempfile.TemporaryDirectory() as tmp:
         source, header = Path(tmp, "report.md"), Path(tmp, "header.tex")
         source.write_text(text)
