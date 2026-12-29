@@ -150,6 +150,6 @@ def test_launcher_checkout_without_r_still_starts(clean_env, tmp_path):
     assert seen["rscript"] == tmp_path / "replicell-r" / "env" / "bin" / "Rscript"
 
 
-def test_launcher_installed_without_r_exits(clean_env):
+def test_launcher_installed_without_r_exits(clean_env, tmp_path):
     with pytest.raises(SystemExit, match="Rscript not found"):
         _launch(clean_env, tmp_path, None)
