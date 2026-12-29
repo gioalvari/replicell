@@ -1,4 +1,4 @@
-# H5AD studies in the local workbench (v0.6)
+# Working from `.h5ad` files
 
 Test one externally defined up/down signature in local `.h5ad` files, from the
 browser, without writing code. Research use only. The exact rules are in

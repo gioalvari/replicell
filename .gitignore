@@ -38,3 +38,5 @@ node_modules/
 # Synthetic browser demo inputs are safe to track
 !workbench/public/demo/counts.tsv
 !workbench/public/demo/donors.tsv
+r-env/
+/demo/

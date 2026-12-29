@@ -181,12 +181,12 @@ the same as meeting FDR < 0.05. No secondary result replaces the primary test.
 ## Figure 2A reproduction
 
 To repeat the target article's beta-cell edgeR analysis and Figure 2A, see
-[docs/figure-2a.md](figure-2a.md).
+[docs/archive/figure-2a.md](archive/figure-2a.md).
 
 ## Local report
 
 To read or rebuild the standalone `Replicell.html` report, see
-[docs/local-report.md](local-report.md).
+[docs/archive/local-report.md](archive/local-report.md).
 
 ## Offline multi-study extension
 
@@ -194,5 +194,5 @@ An offline extension keeps the T2D study frozen and adds an IPF cell-type
 proportion case and an AD expression transport case, combined in one local
 site. A fourth case tests the direction of a CRC B-cell composition finding in
 a separate four-case site using 16 matched patients. Commands, sources and data handling are in
-[docs/multicase.md](multicase.md). It is personal work, not peer reviewed; no
+[docs/archive/multicase.md](archive/multicase.md). It is personal work, not peer reviewed; no
 datasets or derived files are redistributed.

@@ -40,6 +40,9 @@ def fake_server(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, object]]:
 
 
 def _base(tmp_path: Path) -> list[str]:
+    static = tmp_path / "static"
+    static.mkdir()
+    (static / "index.html").write_text("")
     return [
         "--workspace", str(tmp_path / "ws"),
         "--rscript", str(tmp_path / "Rscript"),
@@ -51,6 +54,14 @@ def test_absent_flag_keeps_call(tmp_path: Path, fake_server: list) -> None:
     assert wb.main(_base(tmp_path)) == 0
     assert "h5ad_dir" not in fake_server[0]
     assert set(fake_server[0]) == {"workspace", "rscript", "archive", "static"}
+
+
+def test_missing_browser_app_explained(tmp_path: Path, fake_server: list) -> None:
+    args = _base(tmp_path)
+    (tmp_path / "static" / "index.html").unlink()
+    with pytest.raises(SystemExit, match="npm run build"):
+        wb.main(args)
+    assert fake_server == []
 
 
 def test_valid_dir_passed(tmp_path: Path, fake_server: list) -> None:

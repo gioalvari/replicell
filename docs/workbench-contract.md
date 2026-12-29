@@ -1,4 +1,4 @@
-# Local workbench v0.2 — integration contract
+# Rules of the browser app and its records
 
 Research only. One run tests one externally defined directional expression
 signature in two independent groups of donor pseudobulks for one cell type.

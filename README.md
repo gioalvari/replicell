@@ -100,28 +100,40 @@ command: the app has no login. To use your own `.h5ad` files, add
 
 ## Install without Docker
 
-You need Python 3.12, [uv](https://docs.astral.sh/uv/), and R with the `edgeR`
-and `sandwich` packages. `micromamba create -f stats/environment.yml`
-installs the tested R versions.
+You need [uv](https://docs.astral.sh/uv/) (it installs Python for you) and R with the
+`edgeR` and `sandwich` packages. If you do not have them,
+[micromamba](https://mamba.readthedocs.io/en/latest/installation/micromamba-installation.html)
+installs the tested versions in a folder of their own:
 
 ```bash
+git clone https://github.com/gioalvari/replicell && cd replicell
 uv sync --locked --extra anndata
+micromamba create -y -p ./r-env -f stats/environment.yml
+export REPLICELL_RSCRIPT="$PWD/r-env/bin/Rscript"
+```
+
+If you already have R, set `REPLICELL_RSCRIPT` to your own `Rscript`. Then create a demo
+project with synthetic data and check its inputs:
+
+```bash
 uv run --frozen replicell init demo
 cd demo
 uv run --project .. --frozen replicell validate
 ```
 
-`validate` prints the audit, including `protocol_sha256`. Use that value to run:
+`validate` prints the audit. Read it, then copy its `protocol_sha256` in place of `HASH`:
 
 ```bash
-uv run --project .. --frozen replicell run --lock HASH --confirm --rscript /path/to/Rscript
+uv run --project .. --frozen replicell run --lock HASH --confirm
+cd ..
 ```
 
-For the browser app, build the interface once with Node.js, then start it:
+The demo ends with the verdict `inconclusive`. For the browser app, build the interface once
+with Node.js 22 or later, then start it:
 
 ```bash
-cd workbench && npm ci && npm run build && cd ..
-uv run --frozen python -m replicell.workbench --rscript /path/to/Rscript
+(cd workbench && npm ci && npm run build)
+uv run --frozen python -m replicell.workbench
 ```
 
 Open <http://127.0.0.1:8765> and load the synthetic demo.
@@ -165,10 +177,10 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
 | [docs/portable.md](docs/portable.md) | Command line and Python |
 | [docs/multicohort.md](docs/multicohort.md) | Several cohorts |
 | [docs/diagnostics-contract.md](docs/diagnostics-contract.md) | Random-set and balance checks |
-| [docs/multicase.md](docs/multicase.md) | Other cases: IPF, Alzheimer's, colorectal cancer |
 | [examples/heart-dcm](examples/heart-dcm/README.md) | Real example with public data |
 | [examples/alzheimer](examples/alzheimer/README.md) | A contested signature, tested in 200 people |
 | [report/](report/replicell-report.pdf) | Technical report and the script that builds it |
+| [docs/archive](docs/archive/README.md) | Early case studies, no longer updated |
 | `src/replicell/` | Python code |
 | `stats/` | Statistical models in R |
 | `workbench/` | Browser interface (React, TypeScript) |

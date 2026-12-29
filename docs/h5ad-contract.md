@@ -1,4 +1,4 @@
-# Workbench v0.6: trusted local H5AD, research use only
+# Rules for `.h5ad` files in the browser app
 
 The operator chooses one folder at launch (`--h5ad-dir`, optional). It is a
 read-only source shared across projects during this server session, **not** a

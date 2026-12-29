@@ -33,7 +33,7 @@ def test_checkout_resources_exist():
     assert (runtime.stats_dir() / "workbench.R").is_file()
     assert (runtime.stats_dir() / "R" / "score.R").is_file()
     assert runtime.static_dir() == root / "workbench" / "dist"
-    assert runtime.demo_dir() == root / "workbench" / "dist" / "demo"
+    assert runtime.demo_dir() == root / "workbench" / "public" / "demo"
 
 
 def test_checkout_root_none_when_markers_missing(monkeypatch, tmp_path):
@@ -114,7 +114,7 @@ def test_path_fallback_and_missing(clean_env, tmp_path):
     assert runtime.resolve_rscript() == exe.resolve()
 
 
-def _launch(monkeypatch, checkout, argv=()):
+def _launch(monkeypatch, tmp_path, checkout, argv=()):
     from replicell.workbench import __main__ as launcher
 
     seen = {}
@@ -123,7 +123,12 @@ def _launch(monkeypatch, checkout, argv=()):
     monkeypatch.setattr(
         "replicell.workbench.api.create_app", lambda **kw: seen.update(kw)
     )
-    launcher.main(["--workspace", "/private/tmp/replicell-ws", *argv])
+    static = tmp_path / "static"
+    static.mkdir()
+    (static / "index.html").write_text("")
+    launcher.main(
+        ["--workspace", "/private/tmp/replicell-ws", "--static", str(static), *argv]
+    )
     return seen
 
 
@@ -136,15 +141,15 @@ def test_launcher_checkout_honors_env_rscript(clean_env, tmp_path):
     clean_env.setattr(runtime, "checkout_root", lambda: root)
     env = _exe(tmp_path / "env" / "Rscript")
     clean_env.setenv(runtime.ENV_RSCRIPT, str(env))
-    assert _launch(clean_env, root)["rscript"] == env.resolve()
+    assert _launch(clean_env, tmp_path, root)["rscript"] == env.resolve()
 
 
 def test_launcher_checkout_without_r_still_starts(clean_env, tmp_path):
     root = tmp_path / "repo"
-    seen = _launch(clean_env, root)
+    seen = _launch(clean_env, tmp_path, root)
     assert seen["rscript"] == tmp_path / "replicell-r" / "env" / "bin" / "Rscript"
 
 
 def test_launcher_installed_without_r_exits(clean_env):
     with pytest.raises(SystemExit, match="Rscript not found"):
-        _launch(clean_env, None)
+        _launch(clean_env, tmp_path, None)

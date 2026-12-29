@@ -78,8 +78,12 @@ def demo_dir() -> Path:
     Returns
     -------
     Path
-        ``demo`` under :func:`static_dir`.
+        ``workbench/public/demo`` in a checkout, where the browser app may not
+        be built yet; ``demo`` under :func:`static_dir` when installed.
     """
+    root = checkout_root()
+    if root is not None:
+        return root / "workbench" / "public" / "demo"
     return static_dir() / "demo"
 
 
