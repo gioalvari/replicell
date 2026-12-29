@@ -45,10 +45,14 @@ Bold: a problem by our definition (the 95% interval of the rate is above 2.5%).
 
 | | Healthy, 0.8 | Healthy, 0.9 | Lupus, 0.8 | Lupus, 0.9 |
 |---|---:|---:|---:|---:|
-| 0.5 log2 units per gene, 4 / 6 / 10 / 20 per group | 14 / 27 / 49 / 80% | 22 / 34 / 54 / 83% | 6 / 7 / 15 / 31% | 9 / 10 / 18 / 33% |
-| 1.0 log2 units per gene, 4 / 6 / 10 / 20 per group | 54 / 77 / 97 / 100% | 65 / 82 / 98 / 100% | 14 / 28 / 49 / 85% | 20 / 34 / 54 / 87% |
-| 1.0, 6 per group, adjusted | 61% | 69% | 20% | 26% |
-| 1.0, 50 against 200 cells | 94% | 94% | 45% | 50% |
+| 0.25 log2 units per gene, 4 / 6 / 10 / 20 per group | 14 / 27 / 49 / 80% | 22 / 34 / 54 / 83% | 6 / 7 / 15 / 31% | 9 / 10 / 18 / 33% |
+| 0.5 log2 units per gene, 4 / 6 / 10 / 20 per group | 54 / 77 / 97 / 100% | 65 / 82 / 98 / 100% | 14 / 28 / 49 / 85% | 20 / 34 / 54 / 87% |
+| 0.5, 6 per group, adjusted | 61% | 69% | 20% | 26% |
+| 0.5, 50 against 200 cells | 94% | 94% | 45% | 50% |
+
+**Correction, 29 December 2026.** This page used to call these changes "0.5 and 1.0 log2
+units per gene". Those are the distances between up and down genes; each gene changed by
+half as much, 0.25 and 0.5. The simulations and the shares are the same.
 
 Over the first two rows, version 0.9 finds 5.0 points more in healthy adults and
 3.7 points more in lupus.

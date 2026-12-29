@@ -13,7 +13,8 @@ cohort is a study as described in [portable.md](portable.md). From `.h5ad` files
 replicell init-many demo          # five synthetic studies + demo/multicohort.yaml
 cd demo
 replicell audit-many              # MANIFEST defaults to multicohort.yaml
-# read the audit, then copy the protocol hash it prints
+# read the audit, then paste its first protocol_sha256
+# (the ones inside "studies" belong to the single cohorts)
 read -r digest
 replicell run-many --lock "$digest" --confirm --output results-1
 # optional: --rscript /path/to/Rscript
