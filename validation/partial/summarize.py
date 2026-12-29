@@ -14,6 +14,29 @@ SHAPES = ("varied", "half-strong", "quarter-strong", "some-opposite")
 MARGIN = 0.05
 
 
+def judge(scenarios: dict, checks: dict) -> dict:
+    """Compare the rates without net replication with their limits."""
+    no_net = {}
+    for check, (keys, nominal) in checks.items():
+        problems, serious = [], []
+        for g in GROUPS:
+            for name in scenarios[g]:
+                if not name.startswith("mixed"):
+                    continue
+                for key in keys:
+                    value, low, _ = scenarios[g][name][key]
+                    if low > nominal:
+                        problems.append(f"{g} {name} {key}: {value}")
+                        if value > 1.5 * nominal:
+                            serious.append(problems[-1])
+        no_net[check] = {
+            "ok": not serious and len(problems) <= 2,
+            "problems": problems,
+            "serious": serious,
+        }
+    return no_net
+
+
 def main() -> None:
     """Read DATA/{group}.tsv and apply the readings fixed in the protocol."""
     spec = importlib.util.spec_from_file_location(
@@ -23,8 +46,7 @@ def main() -> None:
     spec.loader.exec_module(shared)
 
     def rate(hits: pd.Series) -> list[float]:
-        n, k = len(hits), int(hits.sum())
-        return [round(v, 4) for v in (k / n, *shared.wilson(k, n))]
+        return shared.wilson(int(hits.sum()), len(hits))
 
     scenarios: dict[str, dict] = {}
     for group in GROUPS:
@@ -42,6 +64,12 @@ def main() -> None:
                 row["random_high"] = rate(d["random_high"] <= 0.05)
                 row["random_low"] = rate(d["random_low"] <= 0.05)
             scenarios[group][name] = row
+
+    if "--balanced" in sys.argv:
+        limits = {"verdict": (("supported", "opposite"), 0.025)}
+        result = {"no_net": judge(scenarios, limits), "scenarios": scenarios}
+        (HERE / "results-2.json").write_text(json.dumps(result, indent=1) + "\n")
+        return
 
     difference = {}
     for shape in SHAPES:
@@ -68,25 +96,11 @@ def main() -> None:
 
     checks = {"verdict": (("supported", "opposite"), 0.025)}
     checks["random_genes"] = (("random_high", "random_low"), 0.05)
-    no_net = {}
-    for check, (keys, nominal) in checks.items():
-        problems, serious = [], []
-        for g in GROUPS:
-            for name in scenarios[g]:
-                if not name.startswith("mixed"):
-                    continue
-                for key in keys:
-                    value, low, _ = scenarios[g][name][key]
-                    if low > nominal:
-                        problems.append(f"{g} {name} {key}: {value}")
-                        if value > 1.5 * nominal:
-                            serious.append(problems[-1])
-        no_net[check] = {
-            "ok": not serious and len(problems) <= 2,
-            "problems": problems,
-            "serious": serious,
-        }
-    result = {"difference": difference, "no_net": no_net, "scenarios": scenarios}
+    result = {
+        "difference": difference,
+        "no_net": judge(scenarios, checks),
+        "scenarios": scenarios,
+    }
     (HERE / "results.json").write_text(json.dumps(result, indent=1) + "\n")
 
 

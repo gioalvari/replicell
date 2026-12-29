@@ -1,6 +1,7 @@
 # Signatures that replicate only in part (see PROTOCOL.md).
 # Run from the repository root:
 #   Rscript --vanilla validation/partial/simulate.R DATA_DIR SIGNATURE SEED OUT_TSV [SHARE] [CORES]
+# BALANCED=1 runs the follow-up in PROTOCOL-2.md.
 # SHARE scales the number of repeats (1 = protocol; smaller for trials).
 Sys.setenv(WORKBENCH_NO_MAIN = "1")
 source("stats/workbench.R")
@@ -39,13 +40,19 @@ S <- c(
   shape("mixed", 0.25, 0.5, wrong = 0.25, reps = 2000L),
   shape("mixed-background", 0.25, 0.5, wrong = 0.25, background = 0.5, reps = 2000L))
 
+BALANCED <- nzchar(Sys.getenv("BALANCED"))
+if (BALANCED) S <- Filter(function(s) s$right == s$wrong, S)
+
 # Change of each gene in the published direction; gamma sizes, shape 2.
 draw <- function(genes, right, wrong, size, equal) {
   k <- length(genes)
   sign <- rep(0, k)
   hit <- sample.int(k, round(k * (right + wrong)))
   sign[hit] <- rep(c(1, -1), c(round(k * right), length(hit) - round(k * right)))
-  sign * (if (equal) size else stats::rgamma(k, shape = 2, scale = size / 2))
+  d <- sign * (if (equal) size else stats::rgamma(k, shape = 2, scale = size / 2))
+  if (BALANCED && right == wrong) # the two directions cancel exactly
+    d[d < 0] <- d[d < 0] * sum(d[d > 0]) / -sum(d[d < 0])
+  d
 }
 
 # Binomial thinning: `change` is the log2 change, cases minus controls.
@@ -74,7 +81,7 @@ one <- function(s, i, r) {
   control <- wb_control(lc, UP, DOWN)
   f <- wb_core(wb_score(m, UP, DOWN), X)
   random_high <- random_low <- NA_real_
-  if (s$right == s$wrong) { # the slow random-gene check, only without net replication
+  if (s$right == s$wrong && !BALANCED) { # the slow random-gene check, only without net replication
     sets <- wb_null_sets(rowMeans(lc), iu, id, WB_NULL_SETS)
     if (is.null(sets)) stop("no sets")
     random <- vapply(seq_len(WB_NULL_SETS), function(k)
