@@ -82,7 +82,7 @@ went in the published direction, but the difference was about one eighth of the
 expected one, and two of six lists did not replicate. See
 [examples/alzheimer](examples/alzheimer/README.md).
 
-For the method, the error rates and a defect we found and corrected, read the
+For a worked example, the error rates and the defects we found and corrected, read the
 [technical report](report/replicell-report.pdf) (PDF).
 
 ## Try it with Docker
