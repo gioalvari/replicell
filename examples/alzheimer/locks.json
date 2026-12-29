@@ -1,0 +1,102 @@
+{
+ "mathys": {
+  "Exc": {
+   "protocol_sha256": "0bda330af1aa6af5054ecd92ba03461976f24a71464b1c5d4ccf2303bd2539be",
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 182,
+   "n_down": 549,
+   "expected": 0.8525
+  },
+  "Inh": {
+   "protocol_sha256": "9b59ecd5a4e320c2a1a31f501d128bdfb8d922f9a34cf7bf8ab4dc5602b8b710",
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 2,
+   "n_down": 50,
+   "expected": 1.6035
+  },
+  "Astro": {
+   "protocol_sha256": "002a1923899cce193aa220e77cbd4aea1fa22062c6dd32e158fcdf4a87ce4524",
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 37,
+   "n_down": 31,
+   "expected": 1.4061
+  },
+  "Oligo": {
+   "protocol_sha256": "a5c1217fd865b876924d419470adccebef57a3752fd63f69310b75e754382867",
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 100,
+   "n_down": 67,
+   "expected": 0.9185
+  },
+  "OPC": {
+   "protocol_sha256": "9f0eac11e6c4421d641b13879557a231c1166b784205114bd0e899f83291a1fd",
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 10,
+   "n_down": 18,
+   "expected": 1.318
+  },
+  "Micro": {
+   "protocol_sha256": "009cec016a19bd53337ad014ef85b6a2dd28ccb86a6f7b79632d0439b2ddda11",
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 22,
+   "n_down": 13,
+   "expected": 2.3176
+  }
+ },
+ "comparison": {
+  "Exc": {
+   "protocol_sha256": "e5d3de6eb4390e3f5a0032c8f6258364b090e19599cf9d5fb2ad6df0ee2cb82d",
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 182,
+   "n_down": 549,
+   "expected": 1.0542
+  },
+  "Inh": {
+   "protocol_sha256": "38201464d494d1351752acf64390d7d9d48bb06d54476ecb4e4611db5d703f1d",
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 2,
+   "n_down": 50,
+   "expected": 3.6501
+  },
+  "Astro": {
+   "protocol_sha256": "ee32a51f251607b97315575432fbf8fe5c33826422b2ab86034c8050bd17ae95",
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 37,
+   "n_down": 31,
+   "expected": 2.3295
+  },
+  "Oligo": {
+   "protocol_sha256": "dacebdf1fee674980d5e31eb94de448578ef697da1980101b6cb39f788e563d2",
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 100,
+   "n_down": 67,
+   "expected": 1.5259
+  },
+  "OPC": {
+   "protocol_sha256": "cfafe41a8114a4047e0ea56faaa413ac474d236ccdfedc53ad03178627cc8a37",
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 10,
+   "n_down": 18,
+   "expected": 1.937
+  },
+  "Micro": {
+   "protocol_sha256": "de1b1da06dbc6d706935a30e2c40d7e18347713ca0a2918e2eb099077ad936ef",
+   "n_case": 100,
+   "n_control": 100,
+   "n_up": 22,
+   "n_down": 13,
+   "expected": 2.1694
+  }
+ }
+}
