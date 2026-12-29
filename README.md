@@ -149,6 +149,10 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
   But with 6 donors per group a clear difference was found 82% of the time in healthy
   blood, 63% in the heart and only 34% in lupus, where patients differ more. "Inconclusive" does not mean "not
   replicated".
+- Those figures assume that every gene changes by 0.5 log2 units. If only half of the genes
+  replicate, 6 donors per group find it 11% to 35% of the time, 20 donors 33% to 81%. If a few
+  genes carry most of the change, our figures are optimistic
+  ([details](validation/partial/README.md)).
 - With extremely uneven cell numbers (50 against 400 per donor) the verdict still leaned
   slightly in the heart, though not in blood: it wrongly put the group with fewer cells lower 3.3% of the time instead of
   2.5%. Version 0.9 reduced this error and made the verdict less cautious, so estimates
