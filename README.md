@@ -77,6 +77,11 @@ A second example, in type 2 diabetes, shows a case with a warning: patients had
 about half as many cells as controls. See
 [docs/t2d-case-study.md](docs/t2d-case-study.md).
 
+A third example tests a contested Alzheimer signature in 200 other people. The main list
+went in the published direction, but the difference was about one eighth of the
+expected one, and two of six lists did not replicate. See
+[examples/alzheimer](examples/alzheimer/README.md).
+
 For the method, the error rates and a defect we found and corrected, read the
 [technical report](report/replicell-report.pdf) (PDF).
 
@@ -145,8 +150,10 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
   4% to 6% of the time. Repeat paired or uneven analyses made with older versions.
 - The heart example can be rebuilt from public data. The diabetes one cannot:
   its gene mapping and protocol are private while data rights are reviewed.
-- The heart and diabetes examples support their signatures; we have no strong
-  public example yet of a signature that fails.
+- "Supported" means that a difference exists in the expected direction, not that it is as
+  large as published. With many donors even a tiny one is supported: read the size too.
+- We have no example yet where a main signature clearly fails. In the Alzheimer example only
+  two secondary lists do.
 - Tested on Apple Silicon Macs and Linux (x86-64), not on Windows.
 
 ## Where to find things
@@ -160,6 +167,7 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
 | [docs/diagnostics-contract.md](docs/diagnostics-contract.md) | Random-set and balance checks |
 | [docs/multicase.md](docs/multicase.md) | Other cases: IPF, Alzheimer's, colorectal cancer |
 | [examples/heart-dcm](examples/heart-dcm/README.md) | Real example with public data |
+| [examples/alzheimer](examples/alzheimer/README.md) | A contested signature, tested in 200 people |
 | [report/](report/replicell-report.pdf) | Technical report and the script that builds it |
 | `src/replicell/` | Python code |
 | `stats/` | Statistical models in R |
@@ -170,6 +178,7 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
 
 The **code** is licensed under Apache 2.0. The license does **not** cover the
 data. The gene lists in `examples/heart-dcm` come from Koenig et al. 2022 and are
-under CC BY 4.0. For the diabetes study, the source supplement (CC BY-NC-SA 4.0),
+under CC BY 4.0. Those in `examples/alzheimer` come from Mathys et al. 2019 and from
+Lee et al. 2026 (CELLxGENE). For the diabetes study, the source supplement (CC BY-NC-SA 4.0),
 the CELLxGENE data, Table EV1 and every derived file remain under their own terms
 and are not redistributed here.

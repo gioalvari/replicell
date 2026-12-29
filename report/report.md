@@ -1,7 +1,7 @@
 ---
 title: "Replicell: testing a published gene signature in independent single-cell data, with measured error rates"
 author: Giordano Alvari
-date: "Technical report, software version 0.9.0, 28 December 2026"
+date: "Technical report, software version 0.9.0, 29 December 2026"
 abstract: |
   Single-cell studies often report a gene signature: genes that rise or fall in a
   disease within one cell type. Replicell is open-source software that tests such a
@@ -20,7 +20,9 @@ abstract: |
   Version 0.8 brought these rates to 6.8% or less, and version 0.9 made the main verdict
   less cautious and less sensitive to uneven cells. We then repeated the test, unchanged,
   on blood monocytes from 92 healthy adults and 132 women with lupus: false alarms were
-  3% to 6%, within the limits fixed in advance.
+  3% to 6%, within the limits fixed in advance. Finally, we tested a contested Alzheimer
+  signature in 200 people: the main list was supported, but at about one eighth of the
+  published size, and two of six lists did not replicate.
 ---
 
 # Why this is needed
@@ -114,7 +116,7 @@ rebuilt from public files alone, because the rights to one input are under revie
 # How often is it wrong?
 
 This section and the next two describe versions 0.7 and 0.8, on which the studies were
-run. Their results led to the current version, tested in the last study below.
+run. Their results led to the current version, tested further below.
 
 We used only the 44 heart **patients** and split them at random into "cases" and
 "controls". Any difference found is then an error, while real variation between
@@ -249,6 +251,30 @@ adults and 3.7 in lupus.
 same change was found 82% of the time in healthy adults and 34% in lupus, where patients
 differ much more in these genes. No single minimum number of donors fits every study.
 
+# A contested signature
+
+A useful tool must also be able to say no. @Mathys_2019 listed genes changed in Alzheimer's
+disease in six brain cell types. @Murphy_2023 argued that most were false discoveries,
+because cells had been counted instead of people. We tested the lists in 100 patients and
+100 controls from another brain bank [@Lee_2026], drawn at random. Excitatory neurons
+were the main analysis. The rules asked for at least half of the published change.
+
+{{alzheimer}}
+
+**The answer was mixed.** The main list went in the published direction, but the
+difference was about one eighth of the expected one (Table 5). It is also fragile:
+adjusted for sequencing depth, its interval just reaches zero. The lists for microglia
+and oligodendrocyte precursors did not replicate.
+
+**We cannot blame the counting of cells.** We made lists of the same size by counting
+people in a third group of brains. They shrank almost as much, and two of them did not
+replicate either. The one for microglia was supported, so the test data can show a
+difference in those cells. Our reference is generous, because discovery studies
+overstate changes and our score shrinks those of weakly expressed genes.
+
+**"Supported" is not "as large as published".** With 200 people even a very small
+difference is supported. Users should read the estimate, not only the verdict.
+
 # Limits
 
 - **Narrow evidence.** The error rates come from two tissues, with one cell type and one
@@ -257,8 +283,8 @@ differ much more in these genes. No single minimum number of donors fits every s
 - **Equal groups by construction.** The simulations do not include bias from drugs,
   tissue handling or cell labelling. Real case-control studies often have it, and the
   software cannot detect it.
-- **No failed signature.** We do not yet have a strong public example of a signature
-  that does not replicate.
+- **No clear failure.** We do not yet have an example in which a main signature clearly
+  fails. In the Alzheimer study only secondary lists did.
 - **Paired data are simulated.** Pairs were either two draws of nuclei from one donor
   or two different people. No real paired study was used to measure the error rates.
   Paired estimates are also smaller when samples are shallow, so they should not be
