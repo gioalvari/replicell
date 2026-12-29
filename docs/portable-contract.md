@@ -1,4 +1,4 @@
-# Replicell v0.4 — portable research toolkit contract
+# Rules of the command line and Python interface
 
 Use one v0.3 score engine, audit, aggregate record and diagnostics. No new
 statistical method and no change to frozen analyses. One population, one raw

@@ -1,4 +1,4 @@
-# Local workbench quickstart
+# Browser app
 
 The workbench is a local web app for research use only. It runs on your own
 machine and serves only on the loopback address. It is not deployed or shared.
@@ -9,18 +9,14 @@ exploratory. A run is not a preregistration.
 The full interface contract is in [workbench-contract.md](workbench-contract.md).
 The synthetic demo inputs are described in [workbench-demo.md](workbench-demo.md).
 
-## Setup (macOS, from the checkout)
+## Setup
 
-This guide assumes the R environment already exists at
-`../replicell-r/env/bin/Rscript`, with edgeR and sandwich installed.
+Install Replicell and R as in the [README](../README.md#install-without-docker), build
+the interface once, then start it:
 
 ```bash
-uv sync --frozen
-cd workbench
-npm ci            # public npm registry
-npm run build     # writes workbench/dist
-cd ..
-.venv/bin/python -m replicell.workbench
+(cd workbench && npm ci && npm run build)
+uv run --frozen python -m replicell.workbench
 ```
 
 Open <http://127.0.0.1:8765>.
@@ -29,17 +25,16 @@ Optional flags (defaults are relative to the checkout):
 
 | Flag | Default | Purpose |
 |---|---|---|
-| `--rscript` | `../replicell-r/env/bin/Rscript` | R used for the fit |
+| `--rscript` | `$REPLICELL_RSCRIPT`, then `../replicell-r/env/bin/Rscript`, then `PATH` | R used for the fit |
 | `--archive` | `../Replicell-four` | Prebuilt archived study site |
 | `--workspace` | `../replicell-data/workbench-v02` | Private run history |
 | `--static` | `workbench/dist` | Built front end |
 | `--port` | `8765` | Port on 127.0.0.1 |
 
-The four archived studies (T2D, IPF, AD, CRC) are read-only pages. They are not
-user runs. Build them separately as described in [multicase.md](multicase.md).
-Without them, the workbench reports that the archive is unavailable.
+The archive is a set of [early case studies](archive/README.md) that you do not need.
+Without it, the app reports that the archive is unavailable.
 
-### Optional: double-click launcher
+### Optional: double-click launcher (macOS)
 
 Once setup is done, double-click `Launch-Replicell.command` in the checkout, or
 run `./Launch-Replicell.command`. It checks for `.venv` and `workbench/dist`,
@@ -127,14 +122,14 @@ Limits: at most 200 donors, 60,000 genes and 4,000,000 count entries.
   otherwise. The verdict is a single exploratory result. It is not evidence of
   replication.
 
-## Robustness checks (new runs, v0.3)
+## Robustness checks
 
 Planning works from the design alone. On the 24-donor synthetic design, a planned 80%
 gave 80% detection with equal variances and 76% with one unequal-variance pattern
-(200,000 simulated studies). The [older check](workbench-power-validation.md) describes
+(200,000 simulated studies). The [older check](archive/workbench-power-validation.md) describes
 the method used up to version 0.8.
 
-New runs add a robustness section next to the main result. It uses the same
+Every run adds a robustness section next to the main result. It uses the same
 three input files; there are no new input formats. The rules are in
 [robustness-contract.md](robustness-contract.md). The main estimate, CI and
 verdict are computed exactly as above. **No check below can override or
@@ -164,7 +159,7 @@ replace the main result**, and there is no pooled or combined verdict.
 
 Treat these checks as pointers to possible next steps, not diagnoses.
 
-**Older (v0.2) runs** in history stay readable and exportable as before. They
+**Runs made with version 0.2** in history stay readable and exportable as before. They
 have no robustness section, and none is invented for them. A lock from a v0.2
 audit does not authorise a new run; audit again.
 

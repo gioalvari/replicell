@@ -1,32 +1,27 @@
-# Multi-cohort synthesis (v0.5)
+# Several cohorts
 
-v0.5 runs one prespecified case-minus-control contrast in several independent
+This runs one prespecified case-minus-control contrast in several independent
 cohorts and combines the per-study estimates with a random-effects model. Each
-cohort is a portable v0.4 study ([portable.md](portable.md)). It is CLI and SDK
-only; the web workbench does not expose it.
-
-Nothing here reports real melanoma (or any other real) results. The demo uses
-synthetic data only.
+cohort is a study as described in [portable.md](portable.md). From `.h5ad` files, the
+[browser app](h5ad.md) can do the same without code. The demo below uses synthetic data.
 
 ## Quick start
 
-Use the [local wheel](portable.md#install-local-wheel) and a separate Rscript
-installation with edgeR and sandwich. Since v0.6, the [H5AD Workbench](h5ad-contract.md)
-also supports independent cohorts. For an example of
-why an audit may stop before fitting, see [melanoma](melanoma-feasibility.md).
+[Install](portable.md#install) Replicell and R with edgeR and sandwich first.
 
 ```bash
 replicell init-many demo          # five synthetic studies + demo/multicohort.yaml
 cd demo
 replicell audit-many              # MANIFEST defaults to multicohort.yaml
-# read the audit, then copy the protocol hash it prints
+# read the audit, then paste its first protocol_sha256
+# (the ones inside "studies" belong to the single cohorts)
 read -r digest
 replicell run-many --lock "$digest" --confirm --output results-1
 # optional: --rscript /path/to/Rscript
 ```
 
-`audit-many [MANIFEST]` validates the manifest and every referenced v0.4
-config, and prints the protocol SHA-256. `run-many [MANIFEST] --lock HEX
+`audit-many [MANIFEST]` validates the manifest and every referenced
+configuration, and prints the protocol SHA-256. `run-many [MANIFEST] --lock HEX
 --confirm --output NEWDIR` refuses to run unless the hash still matches,
 `--confirm` is given and `NEWDIR` does not exist yet.
 
@@ -57,7 +52,7 @@ independence: reviewed     # reviewed | unknown | overlap
 comparability: reviewed    # reviewed | unknown
 studies:
   - label: cohort-a        # unique lowercase slug
-    config: cohort-a/replicell.yaml   # path relative to the manifest, v0.4 YAML
+    config: cohort-a/replicell.yaml   # path relative to the manifest
   - label: cohort-b
     config: cohort-b/replicell.yaml
 ```
@@ -93,7 +88,7 @@ studies.
 
 ## How the run works
 
-1. Each study gets a fresh fit using the v0.4 analysis method in memory.
+1. Each study gets a fresh fit with the usual analysis, in memory.
    Existing runs and history are never modified.
 2. Per-study estimates and robust (HC2) standard errors are pooled according to
    the number of studies *k*:
@@ -127,7 +122,7 @@ laws.
 - A significant pooled estimate does not show that the effect generalises to
   other populations; look at τ², I² and the prediction interval.
 - Do not combine the four archive case studies (T2D, IPF, AD, CRC in
-  [multicase.md](multicase.md)): they test different signatures and contrasts.
+  [multicase.md](archive/multicase.md)): they test different signatures and contrasts.
 
 ## References
 

@@ -1,4 +1,4 @@
-# Workbench v0.9 · robustness reference values (synthetic demo)
+# Reference values of the synthetic demo
 
 All values below come from the **fully synthetic** demo in
 `workbench/public/demo/` (see `docs/workbench-demo.md`). They are not evidence

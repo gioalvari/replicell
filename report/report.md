@@ -152,6 +152,17 @@ blood and 34% in lupus, where patients differ much more in these genes. Adjustin
 and sex with so few donors costs more: 44% in the heart. No single minimum number of donors
 fits every study.
 
+**Signatures that replicate only in part are harder to confirm.** The figures above change
+every gene equally. In a later test, with rules fixed beforehand, we changed only some genes,
+by different amounts. With the same average change, results were close to those above, even
+when a quarter of the genes went the other way. When a quarter of the genes carried all of the
+change, 7 points fewer differences were found on average, so our figures are optimistic for
+such signatures. When only half of the genes replicated, 6 people per group found it 21% of the
+time in the heart, 35% in healthy blood and 11% in lupus; 20 per group, 59%, 81% and 33%.
+When as many genes went one way as the other, the first run wrongly said "opposite" too often
+(up to 3.8%, expected 2.5%). The simulation did not balance the two directions exactly. A
+second run that did, planned after seeing the first, met the limits (at most 3.4%).
+
 **The random-gene check does not reduce false alarms.** Without a true difference,
 almost every result that was wrongly "supported" in version 0.7 also passed it. It answers a
 different question: whether these genes stand out from others.

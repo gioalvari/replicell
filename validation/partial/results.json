@@ -1,0 +1,1592 @@
+{
+ "difference": {
+  "varied": {
+   "average": -0.0052,
+   "heart": -0.0057,
+   "healthy": 0.0047,
+   "lupus": -0.0147,
+   "reading": "similar"
+  },
+  "half-strong": {
+   "average": -0.0119,
+   "heart": -0.0387,
+   "healthy": 0.002,
+   "lupus": 0.001,
+   "reading": "similar"
+  },
+  "quarter-strong": {
+   "average": -0.0724,
+   "heart": -0.1217,
+   "healthy": -0.0323,
+   "lupus": -0.0633,
+   "reading": "found less often"
+  },
+  "some-opposite": {
+   "average": -0.011,
+   "heart": -0.035,
+   "healthy": -0.0007,
+   "lupus": 0.0027,
+   "reading": "similar"
+  }
+ },
+ "no_net": {
+  "verdict": {
+   "ok": false,
+   "problems": [
+    "heart mixed-10 opposite: 0.0325",
+    "healthy mixed-20 opposite: 0.038",
+    "healthy mixed-background-6 opposite: 0.0325",
+    "healthy mixed-background-20 opposite: 0.0365",
+    "lupus mixed-20 opposite: 0.0345"
+   ],
+   "serious": [
+    "healthy mixed-20 opposite: 0.038"
+   ]
+  },
+  "random_genes": {
+   "ok": true,
+   "problems": [
+    "healthy mixed-20 random_low: 0.065"
+   ],
+   "serious": []
+  }
+ },
+ "scenarios": {
+  "heart": {
+   "uniform-6": {
+    "repeats": 1000,
+    "applied": 1.0,
+    "mean_estimate": 0.6984,
+    "supported": [
+     0.636,
+     0.6057,
+     0.6652
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "uniform-10": {
+    "repeats": 1000,
+    "applied": 1.0,
+    "mean_estimate": 0.7036,
+    "supported": [
+     0.878,
+     0.8563,
+     0.8969
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "uniform-20": {
+    "repeats": 1000,
+    "applied": 1.0,
+    "mean_estimate": 0.697,
+    "supported": [
+     1.0,
+     0.9962,
+     1.0
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "varied-6": {
+    "repeats": 1000,
+    "applied": 1.0006,
+    "mean_estimate": 0.6961,
+    "supported": [
+     0.633,
+     0.6027,
+     0.6623
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "varied-10": {
+    "repeats": 1000,
+    "applied": 1.0014,
+    "mean_estimate": 0.6929,
+    "supported": [
+     0.867,
+     0.8445,
+     0.8866
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "varied-20": {
+    "repeats": 1000,
+    "applied": 0.9995,
+    "mean_estimate": 0.6937,
+    "supported": [
+     0.997,
+     0.9912,
+     0.999
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "half-strong-6": {
+    "repeats": 1000,
+    "applied": 1.0009,
+    "mean_estimate": 0.6534,
+    "supported": [
+     0.579,
+     0.5482,
+     0.6092
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "half-strong-10": {
+    "repeats": 1000,
+    "applied": 1.0007,
+    "mean_estimate": 0.6472,
+    "supported": [
+     0.826,
+     0.8013,
+     0.8482
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "half-strong-20": {
+    "repeats": 1000,
+    "applied": 1.0024,
+    "mean_estimate": 0.6572,
+    "supported": [
+     0.993,
+     0.9856,
+     0.9966
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "quarter-strong-6": {
+    "repeats": 1000,
+    "applied": 1.0029,
+    "mean_estimate": 0.5646,
+    "supported": [
+     0.46,
+     0.4293,
+     0.491
+    ],
+    "opposite": [
+     0.001,
+     0.0002,
+     0.0056
+    ]
+   },
+   "quarter-strong-10": {
+    "repeats": 1000,
+    "applied": 1.002,
+    "mean_estimate": 0.5813,
+    "supported": [
+     0.721,
+     0.6924,
+     0.7479
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "quarter-strong-20": {
+    "repeats": 1000,
+    "applied": 1.0032,
+    "mean_estimate": 0.5811,
+    "supported": [
+     0.968,
+     0.9552,
+     0.9772
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "some-opposite-6": {
+    "repeats": 1000,
+    "applied": 0.9979,
+    "mean_estimate": 0.6465,
+    "supported": [
+     0.57,
+     0.5391,
+     0.6004
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "some-opposite-10": {
+    "repeats": 1000,
+    "applied": 0.9988,
+    "mean_estimate": 0.6575,
+    "supported": [
+     0.842,
+     0.8181,
+     0.8633
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "some-opposite-20": {
+    "repeats": 1000,
+    "applied": 0.998,
+    "mean_estimate": 0.659,
+    "supported": [
+     0.997,
+     0.9912,
+     0.999
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "replicates-75-6": {
+    "repeats": 1000,
+    "applied": 0.7499,
+    "mean_estimate": 0.5189,
+    "supported": [
+     0.391,
+     0.3612,
+     0.4216
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "replicates-75-10": {
+    "repeats": 1000,
+    "applied": 0.7491,
+    "mean_estimate": 0.5193,
+    "supported": [
+     0.639,
+     0.6088,
+     0.6682
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "replicates-75-20": {
+    "repeats": 1000,
+    "applied": 0.7505,
+    "mean_estimate": 0.5195,
+    "supported": [
+     0.926,
+     0.9081,
+     0.9406
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "replicates-50-6": {
+    "repeats": 1000,
+    "applied": 0.5018,
+    "mean_estimate": 0.34,
+    "supported": [
+     0.206,
+     0.1821,
+     0.2322
+    ],
+    "opposite": [
+     0.002,
+     0.0005,
+     0.0073
+    ]
+   },
+   "replicates-50-10": {
+    "repeats": 1000,
+    "applied": 0.5011,
+    "mean_estimate": 0.3403,
+    "supported": [
+     0.31,
+     0.2821,
+     0.3393
+    ],
+    "opposite": [
+     0.001,
+     0.0002,
+     0.0056
+    ]
+   },
+   "replicates-50-20": {
+    "repeats": 1000,
+    "applied": 0.5011,
+    "mean_estimate": 0.3441,
+    "supported": [
+     0.587,
+     0.5562,
+     0.6171
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "replicates-25-6": {
+    "repeats": 1000,
+    "applied": 0.2509,
+    "mean_estimate": 0.1724,
+    "supported": [
+     0.089,
+     0.0729,
+     0.1083
+    ],
+    "opposite": [
+     0.002,
+     0.0005,
+     0.0073
+    ]
+   },
+   "replicates-25-10": {
+    "repeats": 1000,
+    "applied": 0.2503,
+    "mean_estimate": 0.1771,
+    "supported": [
+     0.124,
+     0.105,
+     0.1459
+    ],
+    "opposite": [
+     0.007,
+     0.0034,
+     0.0144
+    ]
+   },
+   "replicates-25-20": {
+    "repeats": 1000,
+    "applied": 0.2501,
+    "mean_estimate": 0.1658,
+    "supported": [
+     0.182,
+     0.1593,
+     0.2071
+    ],
+    "opposite": [
+     0.001,
+     0.0002,
+     0.0056
+    ]
+   },
+   "mixed-6": {
+    "repeats": 2000,
+    "applied": 0.0009,
+    "mean_estimate": 0.0062,
+    "supported": [
+     0.0195,
+     0.0143,
+     0.0265
+    ],
+    "opposite": [
+     0.027,
+     0.0208,
+     0.0351
+    ],
+    "random_high": [
+     0.0465,
+     0.0381,
+     0.0566
+    ],
+    "random_low": [
+     0.0505,
+     0.0417,
+     0.061
+    ]
+   },
+   "mixed-10": {
+    "repeats": 2000,
+    "applied": -0.0001,
+    "mean_estimate": -0.0098,
+    "supported": [
+     0.0265,
+     0.0203,
+     0.0345
+    ],
+    "opposite": [
+     0.0325,
+     0.0256,
+     0.0412
+    ],
+    "random_high": [
+     0.0465,
+     0.0381,
+     0.0566
+    ],
+    "random_low": [
+     0.0545,
+     0.0454,
+     0.0653
+    ]
+   },
+   "mixed-20": {
+    "repeats": 2000,
+    "applied": -0.0002,
+    "mean_estimate": -0.0032,
+    "supported": [
+     0.0245,
+     0.0186,
+     0.0322
+    ],
+    "opposite": [
+     0.029,
+     0.0225,
+     0.0373
+    ],
+    "random_high": [
+     0.0465,
+     0.0381,
+     0.0566
+    ],
+    "random_low": [
+     0.048,
+     0.0395,
+     0.0583
+    ]
+   },
+   "mixed-background-6": {
+    "repeats": 2000,
+    "applied": 0.0006,
+    "mean_estimate": 0.0025,
+    "supported": [
+     0.025,
+     0.019,
+     0.0328
+    ],
+    "opposite": [
+     0.0235,
+     0.0177,
+     0.0311
+    ],
+    "random_high": [
+     0.01,
+     0.0065,
+     0.0154
+    ],
+    "random_low": [
+     0.011,
+     0.0073,
+     0.0166
+    ]
+   },
+   "mixed-background-10": {
+    "repeats": 2000,
+    "applied": 0.0002,
+    "mean_estimate": -0.0051,
+    "supported": [
+     0.0275,
+     0.0212,
+     0.0356
+    ],
+    "opposite": [
+     0.027,
+     0.0208,
+     0.0351
+    ],
+    "random_high": [
+     0.008,
+     0.0049,
+     0.013
+    ],
+    "random_low": [
+     0.0065,
+     0.0038,
+     0.0111
+    ]
+   },
+   "mixed-background-20": {
+    "repeats": 2000,
+    "applied": -0.0,
+    "mean_estimate": 0.0042,
+    "supported": [
+     0.0245,
+     0.0186,
+     0.0322
+    ],
+    "opposite": [
+     0.023,
+     0.0173,
+     0.0305
+    ],
+    "random_high": [
+     0.001,
+     0.0003,
+     0.0036
+    ],
+    "random_low": [
+     0.0,
+     0.0,
+     0.0019
+    ]
+   }
+  },
+  "healthy": {
+   "uniform-6": {
+    "repeats": 1000,
+    "applied": 1.0,
+    "mean_estimate": 0.9741,
+    "supported": [
+     0.824,
+     0.7992,
+     0.8464
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "uniform-10": {
+    "repeats": 1000,
+    "applied": 1.0,
+    "mean_estimate": 0.9702,
+    "supported": [
+     0.973,
+     0.961,
+     0.9814
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "uniform-20": {
+    "repeats": 1000,
+    "applied": 1.0,
+    "mean_estimate": 0.9684,
+    "supported": [
+     1.0,
+     0.9962,
+     1.0
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "varied-6": {
+    "repeats": 1000,
+    "applied": 0.9982,
+    "mean_estimate": 0.9682,
+    "supported": [
+     0.845,
+     0.8213,
+     0.8661
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "varied-10": {
+    "repeats": 1000,
+    "applied": 0.9985,
+    "mean_estimate": 0.9665,
+    "supported": [
+     0.966,
+     0.9529,
+     0.9756
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "varied-20": {
+    "repeats": 1000,
+    "applied": 0.9945,
+    "mean_estimate": 0.9684,
+    "supported": [
+     1.0,
+     0.9962,
+     1.0
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "half-strong-6": {
+    "repeats": 1000,
+    "applied": 1.0004,
+    "mean_estimate": 0.9721,
+    "supported": [
+     0.84,
+     0.816,
+     0.8614
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "half-strong-10": {
+    "repeats": 1000,
+    "applied": 0.9956,
+    "mean_estimate": 0.9531,
+    "supported": [
+     0.963,
+     0.9494,
+     0.973
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "half-strong-20": {
+    "repeats": 1000,
+    "applied": 0.9976,
+    "mean_estimate": 0.9649,
+    "supported": [
+     1.0,
+     0.9962,
+     1.0
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "quarter-strong-6": {
+    "repeats": 1000,
+    "applied": 0.9685,
+    "mean_estimate": 0.8963,
+    "supported": [
+     0.765,
+     0.7377,
+     0.7902
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "quarter-strong-10": {
+    "repeats": 1000,
+    "applied": 0.9695,
+    "mean_estimate": 0.8958,
+    "supported": [
+     0.937,
+     0.9202,
+     0.9505
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "quarter-strong-20": {
+    "repeats": 1000,
+    "applied": 0.9692,
+    "mean_estimate": 0.8967,
+    "supported": [
+     0.998,
+     0.9927,
+     0.9995
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "some-opposite-6": {
+    "repeats": 1000,
+    "applied": 1.0266,
+    "mean_estimate": 0.9969,
+    "supported": [
+     0.831,
+     0.8065,
+     0.853
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "some-opposite-10": {
+    "repeats": 1000,
+    "applied": 1.0327,
+    "mean_estimate": 0.9794,
+    "supported": [
+     0.964,
+     0.9506,
+     0.9739
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "some-opposite-20": {
+    "repeats": 1000,
+    "applied": 1.0323,
+    "mean_estimate": 0.9851,
+    "supported": [
+     1.0,
+     0.9962,
+     1.0
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "replicates-75-6": {
+    "repeats": 1000,
+    "applied": 0.7602,
+    "mean_estimate": 0.7384,
+    "supported": [
+     0.645,
+     0.6148,
+     0.6741
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "replicates-75-10": {
+    "repeats": 1000,
+    "applied": 0.7554,
+    "mean_estimate": 0.7333,
+    "supported": [
+     0.838,
+     0.8139,
+     0.8595
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "replicates-75-20": {
+    "repeats": 1000,
+    "applied": 0.7577,
+    "mean_estimate": 0.7348,
+    "supported": [
+     0.991,
+     0.983,
+     0.9953
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "replicates-50-6": {
+    "repeats": 1000,
+    "applied": 0.5002,
+    "mean_estimate": 0.4821,
+    "supported": [
+     0.348,
+     0.3191,
+     0.3781
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "replicates-50-10": {
+    "repeats": 1000,
+    "applied": 0.5024,
+    "mean_estimate": 0.4932,
+    "supported": [
+     0.555,
+     0.524,
+     0.5855
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "replicates-50-20": {
+    "repeats": 1000,
+    "applied": 0.5025,
+    "mean_estimate": 0.4778,
+    "supported": [
+     0.811,
+     0.7856,
+     0.8341
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "replicates-25-6": {
+    "repeats": 1000,
+    "applied": 0.2423,
+    "mean_estimate": 0.2546,
+    "supported": [
+     0.122,
+     0.1031,
+     0.1437
+    ],
+    "opposite": [
+     0.003,
+     0.001,
+     0.0088
+    ]
+   },
+   "replicates-25-10": {
+    "repeats": 1000,
+    "applied": 0.242,
+    "mean_estimate": 0.2395,
+    "supported": [
+     0.172,
+     0.1499,
+     0.1966
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "replicates-25-20": {
+    "repeats": 1000,
+    "applied": 0.2412,
+    "mean_estimate": 0.2364,
+    "supported": [
+     0.297,
+     0.2695,
+     0.3261
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "mixed-6": {
+    "repeats": 2000,
+    "applied": -0.0154,
+    "mean_estimate": -0.0183,
+    "supported": [
+     0.017,
+     0.0122,
+     0.0237
+    ],
+    "opposite": [
+     0.03,
+     0.0234,
+     0.0384
+    ],
+    "random_high": [
+     0.033,
+     0.026,
+     0.0418
+    ],
+    "random_low": [
+     0.0545,
+     0.0454,
+     0.0653
+    ]
+   },
+   "mixed-10": {
+    "repeats": 2000,
+    "applied": -0.0164,
+    "mean_estimate": -0.0107,
+    "supported": [
+     0.016,
+     0.0114,
+     0.0225
+    ],
+    "opposite": [
+     0.0275,
+     0.0212,
+     0.0356
+    ],
+    "random_high": [
+     0.035,
+     0.0278,
+     0.044
+    ],
+    "random_low": [
+     0.0525,
+     0.0436,
+     0.0632
+    ]
+   },
+   "mixed-20": {
+    "repeats": 2000,
+    "applied": -0.0153,
+    "mean_estimate": -0.016,
+    "supported": [
+     0.0185,
+     0.0135,
+     0.0254
+    ],
+    "opposite": [
+     0.038,
+     0.0305,
+     0.0473
+    ],
+    "random_high": [
+     0.0435,
+     0.0354,
+     0.0533
+    ],
+    "random_low": [
+     0.065,
+     0.055,
+     0.0767
+    ]
+   },
+   "mixed-background-6": {
+    "repeats": 2000,
+    "applied": -0.0168,
+    "mean_estimate": -0.0252,
+    "supported": [
+     0.0225,
+     0.0169,
+     0.03
+    ],
+    "opposite": [
+     0.0325,
+     0.0256,
+     0.0412
+    ],
+    "random_high": [
+     0.0005,
+     0.0001,
+     0.0028
+    ],
+    "random_low": [
+     0.0015,
+     0.0005,
+     0.0044
+    ]
+   },
+   "mixed-background-10": {
+    "repeats": 2000,
+    "applied": -0.0164,
+    "mean_estimate": -0.0205,
+    "supported": [
+     0.0155,
+     0.0109,
+     0.0219
+    ],
+    "opposite": [
+     0.029,
+     0.0225,
+     0.0373
+    ],
+    "random_high": [
+     0.0,
+     0.0,
+     0.0019
+    ],
+    "random_low": [
+     0.0,
+     0.0,
+     0.0019
+    ]
+   },
+   "mixed-background-20": {
+    "repeats": 2000,
+    "applied": -0.0188,
+    "mean_estimate": -0.0198,
+    "supported": [
+     0.021,
+     0.0156,
+     0.0283
+    ],
+    "opposite": [
+     0.0365,
+     0.0291,
+     0.0456
+    ],
+    "random_high": [
+     0.0,
+     0.0,
+     0.0019
+    ],
+    "random_low": [
+     0.0,
+     0.0,
+     0.0019
+    ]
+   }
+  },
+  "lupus": {
+   "uniform-6": {
+    "repeats": 1000,
+    "applied": 1.0,
+    "mean_estimate": 0.9156,
+    "supported": [
+     0.312,
+     0.284,
+     0.3414
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "uniform-10": {
+    "repeats": 1000,
+    "applied": 1.0,
+    "mean_estimate": 0.9468,
+    "supported": [
+     0.561,
+     0.5301,
+     0.5915
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "uniform-20": {
+    "repeats": 1000,
+    "applied": 1.0,
+    "mean_estimate": 0.9411,
+    "supported": [
+     0.863,
+     0.8403,
+     0.8829
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "varied-6": {
+    "repeats": 1000,
+    "applied": 0.9993,
+    "mean_estimate": 0.9363,
+    "supported": [
+     0.333,
+     0.3045,
+     0.3628
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "varied-10": {
+    "repeats": 1000,
+    "applied": 1.0034,
+    "mean_estimate": 0.9243,
+    "supported": [
+     0.523,
+     0.492,
+     0.5538
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "varied-20": {
+    "repeats": 1000,
+    "applied": 1.0025,
+    "mean_estimate": 0.9237,
+    "supported": [
+     0.836,
+     0.8118,
+     0.8577
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "half-strong-6": {
+    "repeats": 1000,
+    "applied": 1.0027,
+    "mean_estimate": 0.9429,
+    "supported": [
+     0.344,
+     0.3152,
+     0.374
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "half-strong-10": {
+    "repeats": 1000,
+    "applied": 0.9992,
+    "mean_estimate": 0.9223,
+    "supported": [
+     0.537,
+     0.506,
+     0.5677
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "half-strong-20": {
+    "repeats": 1000,
+    "applied": 1.0013,
+    "mean_estimate": 0.9426,
+    "supported": [
+     0.858,
+     0.835,
+     0.8783
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "quarter-strong-6": {
+    "repeats": 1000,
+    "applied": 0.9646,
+    "mean_estimate": 0.8804,
+    "supported": [
+     0.298,
+     0.2705,
+     0.3271
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "quarter-strong-10": {
+    "repeats": 1000,
+    "applied": 0.9657,
+    "mean_estimate": 0.8377,
+    "supported": [
+     0.458,
+     0.4273,
+     0.489
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "quarter-strong-20": {
+    "repeats": 1000,
+    "applied": 0.9671,
+    "mean_estimate": 0.8542,
+    "supported": [
+     0.79,
+     0.7637,
+     0.8141
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "some-opposite-6": {
+    "repeats": 1000,
+    "applied": 1.0315,
+    "mean_estimate": 0.9528,
+    "supported": [
+     0.333,
+     0.3045,
+     0.3628
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "some-opposite-10": {
+    "repeats": 1000,
+    "applied": 1.0337,
+    "mean_estimate": 0.9349,
+    "supported": [
+     0.545,
+     0.514,
+     0.5756
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "some-opposite-20": {
+    "repeats": 1000,
+    "applied": 1.0318,
+    "mean_estimate": 0.9453,
+    "supported": [
+     0.866,
+     0.8435,
+     0.8857
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "replicates-75-6": {
+    "repeats": 1000,
+    "applied": 0.7584,
+    "mean_estimate": 0.7125,
+    "supported": [
+     0.231,
+     0.2059,
+     0.2581
+    ],
+    "opposite": [
+     0.001,
+     0.0002,
+     0.0056
+    ]
+   },
+   "replicates-75-10": {
+    "repeats": 1000,
+    "applied": 0.7586,
+    "mean_estimate": 0.6915,
+    "supported": [
+     0.318,
+     0.2899,
+     0.3475
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "replicates-75-20": {
+    "repeats": 1000,
+    "applied": 0.7549,
+    "mean_estimate": 0.7078,
+    "supported": [
+     0.629,
+     0.5986,
+     0.6584
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "replicates-50-6": {
+    "repeats": 1000,
+    "applied": 0.4993,
+    "mean_estimate": 0.4965,
+    "supported": [
+     0.113,
+     0.0948,
+     0.1341
+    ],
+    "opposite": [
+     0.007,
+     0.0034,
+     0.0144
+    ]
+   },
+   "replicates-50-10": {
+    "repeats": 1000,
+    "applied": 0.5001,
+    "mean_estimate": 0.4624,
+    "supported": [
+     0.163,
+     0.1414,
+     0.1872
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "replicates-50-20": {
+    "repeats": 1000,
+    "applied": 0.4988,
+    "mean_estimate": 0.4681,
+    "supported": [
+     0.328,
+     0.2996,
+     0.3577
+    ],
+    "opposite": [
+     0.0,
+     0.0,
+     0.0038
+    ]
+   },
+   "replicates-25-6": {
+    "repeats": 1000,
+    "applied": 0.2433,
+    "mean_estimate": 0.2159,
+    "supported": [
+     0.051,
+     0.039,
+     0.0664
+    ],
+    "opposite": [
+     0.009,
+     0.0047,
+     0.017
+    ]
+   },
+   "replicates-25-10": {
+    "repeats": 1000,
+    "applied": 0.2417,
+    "mean_estimate": 0.2678,
+    "supported": [
+     0.069,
+     0.0549,
+     0.0864
+    ],
+    "opposite": [
+     0.002,
+     0.0005,
+     0.0073
+    ]
+   },
+   "replicates-25-20": {
+    "repeats": 1000,
+    "applied": 0.2424,
+    "mean_estimate": 0.2217,
+    "supported": [
+     0.116,
+     0.0976,
+     0.1373
+    ],
+    "opposite": [
+     0.004,
+     0.0016,
+     0.0102
+    ]
+   },
+   "mixed-6": {
+    "repeats": 2000,
+    "applied": -0.0145,
+    "mean_estimate": -0.0334,
+    "supported": [
+     0.016,
+     0.0114,
+     0.0225
+    ],
+    "opposite": [
+     0.031,
+     0.0243,
+     0.0395
+    ],
+    "random_high": [
+     0.0345,
+     0.0274,
+     0.0434
+    ],
+    "random_low": [
+     0.047,
+     0.0386,
+     0.0572
+    ]
+   },
+   "mixed-10": {
+    "repeats": 2000,
+    "applied": -0.0142,
+    "mean_estimate": 0.0018,
+    "supported": [
+     0.024,
+     0.0181,
+     0.0317
+    ],
+    "opposite": [
+     0.027,
+     0.0208,
+     0.0351
+    ],
+    "random_high": [
+     0.0425,
+     0.0345,
+     0.0523
+    ],
+    "random_low": [
+     0.0465,
+     0.0381,
+     0.0566
+    ]
+   },
+   "mixed-20": {
+    "repeats": 2000,
+    "applied": -0.0154,
+    "mean_estimate": -0.0156,
+    "supported": [
+     0.022,
+     0.0164,
+     0.0294
+    ],
+    "opposite": [
+     0.0345,
+     0.0274,
+     0.0434
+    ],
+    "random_high": [
+     0.037,
+     0.0296,
+     0.0462
+    ],
+    "random_low": [
+     0.0565,
+     0.0472,
+     0.0675
+    ]
+   },
+   "mixed-background-6": {
+    "repeats": 2000,
+    "applied": -0.0166,
+    "mean_estimate": -0.0326,
+    "supported": [
+     0.0185,
+     0.0135,
+     0.0254
+    ],
+    "opposite": [
+     0.0255,
+     0.0194,
+     0.0334
+    ],
+    "random_high": [
+     0.0025,
+     0.0011,
+     0.0058
+    ],
+    "random_low": [
+     0.003,
+     0.0014,
+     0.0065
+    ]
+   },
+   "mixed-background-10": {
+    "repeats": 2000,
+    "applied": -0.016,
+    "mean_estimate": -0.024,
+    "supported": [
+     0.0235,
+     0.0177,
+     0.0311
+    ],
+    "opposite": [
+     0.023,
+     0.0173,
+     0.0305
+    ],
+    "random_high": [
+     0.001,
+     0.0003,
+     0.0036
+    ],
+    "random_low": [
+     0.0,
+     0.0,
+     0.0019
+    ]
+   },
+   "mixed-background-20": {
+    "repeats": 2000,
+    "applied": -0.0168,
+    "mean_estimate": -0.0121,
+    "supported": [
+     0.019,
+     0.0139,
+     0.026
+    ],
+    "opposite": [
+     0.0285,
+     0.0221,
+     0.0367
+    ],
+    "random_high": [
+     0.0,
+     0.0,
+     0.0019
+    ],
+    "random_low": [
+     0.0,
+     0.0,
+     0.0019
+    ]
+   }
+  }
+ }
+}

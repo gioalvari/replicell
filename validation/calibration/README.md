@@ -46,7 +46,7 @@ With pooled cohorts the interval excluded zero in 0 of 2,000 repeats (3 cohorts 
 | 10 | 22% | 74% |
 | 20 | 54% | 99.7% |
 
-The differences are average scores: we changed the genes by 0.5 and 1.0 log2
+The differences are average scores: we changed each gene by 0.25 and 0.5 log2
 units, and the score shrinks changes in weakly expressed genes. For comparison, the
 heart example measured 1.26. The intervals contained the average estimate in 96% to
 98% of repeats, against an expected 95%.

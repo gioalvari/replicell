@@ -128,6 +128,11 @@ def main(argv: list[str] | None = None) -> int:
             # Checkout without R: still serve; the UI reports the engine unready.
             rscript = CHECKOUT.parent / "replicell-r" / "env" / "bin" / "Rscript"
     static = args.static if args.static is not None else runtime.static_dir()
+    if not (static / "index.html").is_file():
+        raise SystemExit(
+            "the browser app is not built; run: "
+            "(cd workbench && npm ci && npm run build)"
+        )
     h5ad_dir = validate_h5ad_dir(args.h5ad_dir) if args.h5ad_dir is not None else None
     import uvicorn
 

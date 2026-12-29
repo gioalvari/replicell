@@ -302,8 +302,8 @@ def methods() -> str:
     return (
         "\\begin{table}[H]\n\\centering\\small\n"
         "\\caption{Replicell and existing methods on the same patients. Found: average "
-        "over eight scenarios with a true difference (4 to 20 donors per group, 0.5 "
-        "and 1.0 log2 units per gene). Equal alarms: the same, with every method set "
+        "over eight scenarios with a true difference (4 to 20 donors per group, 0.25 "
+        "and 0.5 log2 units per gene). Equal alarms: the same, with every method set "
         "to 5\\% false alarms.}\n"
         "\\begin{tabular}{lrrrr}\\toprule\n & \\multicolumn{2}{c}{False alarms "
         "(expected 5\\%)} & \\multicolumn{2}{c}{True differences} \\\\\n"
@@ -347,8 +347,8 @@ def power() -> str:
         )
     return figure(
         "\\hfill ".join(panels),
-        "How often version 0.9 finds a true difference. Each gene was changed by 1.0 "
-        "(left) or 0.5 (right) log2 units. No adjustment for age or sex.",
+        "How often version 0.9 finds a true difference. Each gene was changed by 0.5 "
+        "(left) or 0.25 (right) log2 units. No adjustment for age or sex.",
     )
 
 
@@ -403,7 +403,7 @@ def verdict() -> str:
             ("10 per group, 50 against 200 nuclei", "null-50-200"),
             ("10 per group, 50 against 400 nuclei", "null-50-400"),
         ],
-        "True difference of 1.0 log2 units per gene: found": [
+        "True difference of 0.5 log2 units per gene: found": [
             ("4 per group", "effect-1-4"),
             ("6 per group", "effect-1-6"),
             ("6 per group, adjusted for age and sex", "effect-1-6-adjusted"),

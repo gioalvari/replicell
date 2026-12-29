@@ -33,11 +33,15 @@ False "higher" and false "lower" results should each be 2.5%.
 
 | True difference found | 0.8 | 0.9 |
 |---|---:|---:|
-| 0.5 log2 units per gene, 4 / 6 / 10 / 20 per group | 10 / 16 / 29 / 60% | 15 / 21 / 33 / 62% |
-| 1.0 log2 units per gene, 4 / 6 / 10 / 20 per group | 32 / 56 / 86 / 100% | 42 / 63 / 89 / 100% |
-| 1.0, 6 per group, adjusted | 33% | 44% |
-| 1.0, 50 against 200 nuclei | 67% | 77% |
-| 1.0 in the opposite direction, 50 against 200 | 81% | 80% |
+| 0.25 log2 units per gene, 4 / 6 / 10 / 20 per group | 10 / 16 / 29 / 60% | 15 / 21 / 33 / 62% |
+| 0.5 log2 units per gene, 4 / 6 / 10 / 20 per group | 32 / 56 / 86 / 100% | 42 / 63 / 89 / 100% |
+| 0.5, 6 per group, adjusted | 33% | 44% |
+| 0.5, 50 against 200 nuclei | 67% | 77% |
+| 0.5 in the opposite direction, 50 against 200 | 81% | 80% |
+
+**Correction, 29 December 2026.** This page used to call these changes "0.5 and 1.0 log2
+units per gene". Those are the distances between up and down genes; each gene changed by
+half as much, 0.25 and 0.5. The simulations and the shares are the same.
 
 Averaged over the first two rows, detection rises by 4.2 points. The random-gene check
 changes little: its rates stay at or below 5.5%, and it finds 0.7 points less.

@@ -1,31 +1,31 @@
-# Portable toolkit (v0.4) — quickstart
+# Command line and Python
 
-Replicell v0.4 packages the v0.3 Workbench analysis as a local CLI, a Python
-SDK and a browser UI. It uses the same score engine, audit, aggregate record
-and robustness diagnostics; there is no new statistical method. Scope: one
-cell type, one raw pseudobulk per independent donor, two groups (case,
+The command line and the Python interface run the same analysis as the
+[browser app](workbench.md). Scope: one cell type, one raw pseudobulk per independent donor, two groups (case,
 control), optional numeric covariates. Replicell does not prove donor
 independence or the absence of leakage. Results are for research only.
-Contract: [portable-contract.md](portable-contract.md).
+Exact rules: [portable-contract.md](portable-contract.md).
 
-## Install (local wheel)
+## Install
 
-v0.4 is not published to a package index. From a checkout with the Workbench
-already built, run `uv build --wheel`. To use the resulting wheel elsewhere,
-choose **one** of these installs (adjust the path to the wheel as needed):
+The [README](../README.md#install-without-docker) shows how to work from a copy of the
+repository; there, put `uv run --project PATH_TO_REPOSITORY --frozen` before each
+`replicell` command. To install Replicell as a normal program instead, download the wheel from the
+[latest release](https://github.com/gioalvari/replicell/releases/latest). It includes
+the browser app. Choose **one** of these (Replicell is not on PyPI):
 
 ```sh
-uv tool install --python 3.12 "./dist/replicell-0.9.0-py3-none-any.whl[anndata]"
+uv tool install --python 3.12 "./replicell-0.9.0-py3-none-any.whl[anndata]"
 # Or, in a Python 3.12 project environment, with the optional AnnData adapter:
-uv pip install "./dist/replicell-0.9.0-py3-none-any.whl[anndata]"
+uv pip install "./replicell-0.9.0-py3-none-any.whl[anndata]"
 ```
 
 R is still required: install R with the `edgeR` and `sandwich` packages
 separately. Rscript is found from `--rscript PATH`, then the
 `REPLICELL_RSCRIPT` environment variable, then a runtime next to a source
 checkout, then `PATH`. An invalid explicit `--rscript` is an error, not a
-fallback. Paper reproduction commands (`prepare`, `primary`, ...) need a
-source checkout.
+fallback. The commands for the old diabetes study (`prepare`, `primary`, ...) need a
+copy of the repository.
 
 ## CLI: init → validate → run → report → serve
 

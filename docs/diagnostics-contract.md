@@ -1,4 +1,4 @@
-# Specificity and balance diagnostics (v0.9)
+# Rules of the random-set and balance checks
 
 Every new run carries a `diagnostics` object. It never changes the estimate,
 interval, p-value or verdict. Older saved runs do not have it.

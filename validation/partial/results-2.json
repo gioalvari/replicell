@@ -1,0 +1,290 @@
+{
+ "no_net": {
+  "verdict": {
+   "ok": true,
+   "problems": [
+    "heart mixed-background-10 supported: 0.0335",
+    "lupus mixed-background-10 opposite: 0.034"
+   ],
+   "serious": []
+  }
+ },
+ "scenarios": {
+  "heart": {
+   "mixed-6": {
+    "repeats": 2000,
+    "applied": -0.0,
+    "mean_estimate": -0.0008,
+    "supported": [
+     0.026,
+     0.0199,
+     0.0339
+    ],
+    "opposite": [
+     0.024,
+     0.0181,
+     0.0317
+    ]
+   },
+   "mixed-10": {
+    "repeats": 2000,
+    "applied": -0.0,
+    "mean_estimate": -0.0008,
+    "supported": [
+     0.019,
+     0.0139,
+     0.026
+    ],
+    "opposite": [
+     0.027,
+     0.0208,
+     0.0351
+    ]
+   },
+   "mixed-20": {
+    "repeats": 2000,
+    "applied": 0.0,
+    "mean_estimate": -0.0022,
+    "supported": [
+     0.0235,
+     0.0177,
+     0.0311
+    ],
+    "opposite": [
+     0.028,
+     0.0216,
+     0.0362
+    ]
+   },
+   "mixed-background-6": {
+    "repeats": 2000,
+    "applied": 0.0,
+    "mean_estimate": 0.0003,
+    "supported": [
+     0.0215,
+     0.016,
+     0.0288
+    ],
+    "opposite": [
+     0.029,
+     0.0225,
+     0.0373
+    ]
+   },
+   "mixed-background-10": {
+    "repeats": 2000,
+    "applied": 0.0,
+    "mean_estimate": 0.0014,
+    "supported": [
+     0.0335,
+     0.0265,
+     0.0423
+    ],
+    "opposite": [
+     0.0305,
+     0.0238,
+     0.039
+    ]
+   },
+   "mixed-background-20": {
+    "repeats": 2000,
+    "applied": 0.0,
+    "mean_estimate": 0.0002,
+    "supported": [
+     0.0265,
+     0.0203,
+     0.0345
+    ],
+    "opposite": [
+     0.0255,
+     0.0194,
+     0.0334
+    ]
+   }
+  },
+  "healthy": {
+   "mixed-6": {
+    "repeats": 2000,
+    "applied": 0.0,
+    "mean_estimate": 0.0072,
+    "supported": [
+     0.029,
+     0.0225,
+     0.0373
+    ],
+    "opposite": [
+     0.027,
+     0.0208,
+     0.0351
+    ]
+   },
+   "mixed-10": {
+    "repeats": 2000,
+    "applied": -0.0,
+    "mean_estimate": 0.0021,
+    "supported": [
+     0.0285,
+     0.0221,
+     0.0367
+    ],
+    "opposite": [
+     0.02,
+     0.0147,
+     0.0271
+    ]
+   },
+   "mixed-20": {
+    "repeats": 2000,
+    "applied": -0.0,
+    "mean_estimate": -0.0049,
+    "supported": [
+     0.0215,
+     0.016,
+     0.0288
+    ],
+    "opposite": [
+     0.0275,
+     0.0212,
+     0.0356
+    ]
+   },
+   "mixed-background-6": {
+    "repeats": 2000,
+    "applied": 0.0,
+    "mean_estimate": 0.0053,
+    "supported": [
+     0.0235,
+     0.0177,
+     0.0311
+    ],
+    "opposite": [
+     0.0215,
+     0.016,
+     0.0288
+    ]
+   },
+   "mixed-background-10": {
+    "repeats": 2000,
+    "applied": -0.0,
+    "mean_estimate": 0.0052,
+    "supported": [
+     0.0275,
+     0.0212,
+     0.0356
+    ],
+    "opposite": [
+     0.021,
+     0.0156,
+     0.0283
+    ]
+   },
+   "mixed-background-20": {
+    "repeats": 2000,
+    "applied": -0.0,
+    "mean_estimate": 0.0016,
+    "supported": [
+     0.028,
+     0.0216,
+     0.0362
+    ],
+    "opposite": [
+     0.023,
+     0.0173,
+     0.0305
+    ]
+   }
+  },
+  "lupus": {
+   "mixed-6": {
+    "repeats": 2000,
+    "applied": -0.0,
+    "mean_estimate": -0.0217,
+    "supported": [
+     0.0265,
+     0.0203,
+     0.0345
+    ],
+    "opposite": [
+     0.0305,
+     0.0238,
+     0.039
+    ]
+   },
+   "mixed-10": {
+    "repeats": 2000,
+    "applied": -0.0,
+    "mean_estimate": 0.0036,
+    "supported": [
+     0.027,
+     0.0208,
+     0.0351
+    ],
+    "opposite": [
+     0.0185,
+     0.0135,
+     0.0254
+    ]
+   },
+   "mixed-20": {
+    "repeats": 2000,
+    "applied": -0.0,
+    "mean_estimate": -0.0075,
+    "supported": [
+     0.022,
+     0.0164,
+     0.0294
+    ],
+    "opposite": [
+     0.026,
+     0.0199,
+     0.0339
+    ]
+   },
+   "mixed-background-6": {
+    "repeats": 2000,
+    "applied": 0.0,
+    "mean_estimate": -0.0124,
+    "supported": [
+     0.024,
+     0.0181,
+     0.0317
+    ],
+    "opposite": [
+     0.026,
+     0.0199,
+     0.0339
+    ]
+   },
+   "mixed-background-10": {
+    "repeats": 2000,
+    "applied": -0.0,
+    "mean_estimate": -0.0018,
+    "supported": [
+     0.025,
+     0.019,
+     0.0328
+    ],
+    "opposite": [
+     0.034,
+     0.0269,
+     0.0429
+    ]
+   },
+   "mixed-background-20": {
+    "repeats": 2000,
+    "applied": 0.0,
+    "mean_estimate": -0.0109,
+    "supported": [
+     0.0275,
+     0.0212,
+     0.0356
+    ],
+    "opposite": [
+     0.0295,
+     0.0229,
+     0.0379
+    ]
+   }
+  }
+ }
+}

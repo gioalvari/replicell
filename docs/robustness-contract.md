@@ -1,4 +1,4 @@
-# Workbench v0.3 · robustness contract
+# Rules of the robustness checks
 
 Only new independent-donor runs. Keep v0.2 primary method, run path and all
 four archived analyses intact. Change the audit method version so old locks
