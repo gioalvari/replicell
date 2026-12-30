@@ -15,9 +15,9 @@ repository; there, put `uv run --project PATH_TO_REPOSITORY --frozen` before eac
 the browser app. Choose **one** of these (Replicell is not on PyPI):
 
 ```sh
-uv tool install --python 3.12 "./replicell-0.9.1-py3-none-any.whl[anndata]"
+uv tool install --python 3.12 "./replicell-0.9.2-py3-none-any.whl[anndata]"
 # Or, in a Python 3.12 project environment, with the optional AnnData adapter:
-uv pip install "./replicell-0.9.1-py3-none-any.whl[anndata]"
+uv pip install "./replicell-0.9.2-py3-none-any.whl[anndata]"
 ```
 
 R is still required: install R with the `edgeR` and `sandwich` packages

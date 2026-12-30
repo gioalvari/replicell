@@ -109,7 +109,7 @@ def fitted(monkeypatch: pytest.MonkeyPatch) -> list:
 
 
 def test_top_level_lazy_exports() -> None:
-    assert replicell.__version__ == "0.9.1"
+    assert replicell.__version__ == "0.9.2"
     assert replicell.Study is sdk.Study
     assert replicell.Signature is sdk.Signature
     assert replicell.AnalysisResult is sdk.AnalysisResult
