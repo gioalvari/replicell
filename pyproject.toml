@@ -1,6 +1,6 @@
 [project]
 name = "replicell"
-version = "0.9.2"
+version = "0.9.3"
 description = "Audit and compare donor-level single-cell signatures across cohorts with a local research workbench."
 license = "Apache-2.0"
 license-files = ["LICENSE"]

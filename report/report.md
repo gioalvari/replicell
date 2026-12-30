@@ -2,7 +2,7 @@
 title: "Replicell: does a published gene signature hold in other people?"
 subtitle: "A test for single-cell data, with measured error rates"
 author: Giordano Alvari
-date: "Technical report, software version 0.9.2, 30 December 2026"
+date: "Technical report, software version 0.9.3, 30 December 2026"
 abstract: |
   Single-cell studies often report a gene signature: genes that rise or fall in a
   disease within one cell type. Replicell is open-source software that tests such a
