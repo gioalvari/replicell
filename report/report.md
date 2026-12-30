@@ -242,11 +242,13 @@ difference is supported. Users should read the estimate, not only the verdict.
   them, and the software cannot detect them.
 - **No clear failure.** We do not yet have an example in which a main signature clearly
   fails. In the Alzheimer study only secondary lists did.
-- **Paired mode is experimental.** Pairs were simulated from two draws of nuclei from one
-  donor or two different people; no real paired study was used to measure the error rates,
-  and sensitivity to the random thinning seed has not been quantified. Paired estimates are
-  also smaller when samples are shallow, so they should not be compared with estimates from
-  different people.
+- **Paired mode is experimental.** Tested on 89 real longitudinal pairs of healthy blood
+  monocytes (seven days apart; @Gong_2025), equalised false alarms were 4.3% to 5.4% with
+  zero one-sided excesses. However, when cell counts were strongly uneven (50 against 200),
+  single-draw read thinning added Monte Carlo noise equal to 23% of the standard error and
+  flipped 9% of null verdicts across random seeds, failing our graduation rule. Paired
+  estimates are also smaller when samples are shallow, so they should not be compared with
+  estimates from different people.
 - **Two-sided signatures only.** Both "up" and "down" genes are required; one-sided gene
   sets (such as positive marker modules) are not supported.
 - **Multi-cohort synthesis is not evaluated here.** Appendix A summarises the random-effects
