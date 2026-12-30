@@ -121,8 +121,7 @@ wb_balance <- function(v, case, score, X) {
 
 # raw: counts before the paired engine equalised depth; balance describes these.
 wb_diagnostics_lines <- function(d, dir, fit_many, df, primary, X, raw = d$counts) {
-  control <- if (is.null(X)) 0 else
-    wb_control(signature_logcpm(d$counts), d$up, d$down)
+  control <- wb_control(signature_logcpm(d$counts), d$up, d$down)
   sp <- wb_specificity(d, fit_many, df, primary, control)
   score <- unname(signature_score(d$counts, d$up, d$down) - control)
   cells <- wb_cells(dir, colnames(d$counts))

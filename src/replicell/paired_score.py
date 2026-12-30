@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 __all__ = ["PAIRED_METHOD_VERSION", "fit_pairs", "pair_audit"]
 
 PAIRED_METHOD_VERSION = (
-    "replicell-paired-0.8/equal-reads-1/score-tmm-joint-logcpm2/"
+    "replicell-paired-0.9/score-tmm-joint-logcpm2-control/"
     "paired-t-sign-loo-1/diagnostics-2"
 )
 MIN_PAIRS = 6

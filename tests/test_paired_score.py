@@ -258,17 +258,18 @@ def test_fit_zero_variance_aborts() -> None:
 
 
 R_CHECK = r"""
-source(file.path(Sys.getenv("STATS"), "R", "score.R"))
+Sys.setenv(WORKBENCH_NO_MAIN = "1")
+source(file.path(Sys.getenv("STATS"), "workbench.R"))
 ct <- read.csv(Sys.getenv("COUNTS"), check.names = FALSE, row.names = 1)
 m <- as.matrix(ct); storage.mode(m) <- "double"
 up <- sprintf("g%03d", 0:4); dn <- sprintf("g%03d", 5:9)
-s <- signature_score(m, up, dn)
+s <- wb_score(m, up, dn)
 ids <- sprintf("p%04d", 1:8)
 d <- s[paste0(ids, "_case")] - s[paste0(ids, "_control")]
 tt <- t.test(d)
 loo <- sapply(seq_along(ids), function(i) {
   keep <- c(paste0(ids[-i], "_case"), paste0(ids[-i], "_control"))
-  ss <- signature_score(m[, keep], up, dn)
+  ss <- wb_score(m[, keep], up, dn)
   mean(ss[paste0(ids[-i], "_case")] - ss[paste0(ids[-i], "_control")])
 })
 cat(sprintf("%.15g", c(unname(tt$estimate), tt$stderr, tt$conf.int, tt$p.value,
@@ -280,9 +281,6 @@ cat(sprintf("%.15g", c(unname(tt$estimate), tt$stderr, tt$conf.int, tt$p.value,
 def test_matches_independent_r_reference(tmp_path: Path) -> None:
     smp = _samples(8, 0.15, seed=5)
     ids = list(smp)
-    for p in {i[:5] for i in ids}:  # equal depth in each pair: nothing is thinned
-        a, b = sorted((smp[f"{p}_case"], smp[f"{p}_control"]), key=sum)
-        a[-1] += sum(b) - sum(a)
     csv = tmp_path / "c.csv"
     csv.write_text(
         "gene,"
@@ -317,36 +315,16 @@ def test_matches_independent_r_reference(tmp_path: Path) -> None:
     assert got == pytest.approx(ref, rel=1e-10, abs=1e-12)
 
 
-EQUALISE_CHECK = r"""
-invisible(lapply(parse(file.path(Sys.getenv("STATS"), "paired_score.R")), function(e)
-  if (length(e) == 3L && as.character(e[[2]])[1] %in% c("PR_THIN_SEED", "pr_equalise"))
-    eval(e, globalenv())))
-set.seed(1)
-m <- matrix(rpois(4000 * 6, rep(c(20, 20, 20, 80, 5, 20), each = 4000)), 4000,
-            dimnames = list(paste0("g", 1:4000), NULL))
-e <- pr_equalise(m, 1:3, 4:6)
-same <- which(colSums(m) == colSums(e))
-low <- vapply(1:3, function(i) c(i, i + 3)[which.min(colSums(m)[c(i, i + 3)])], 1)
-stopifnot(all(e <= m), identical(m[, low], e[, low]), all(low %in% same),
-          abs(log(colSums(e)[1:3] / colSums(e)[4:6])) < 0.03)
-o <- sample(4000)
-stopifnot(identical(pr_equalise(m[o, ], 1:3, 4:6), e[o, ]))
-stopifnot(identical(pr_equalise(m, c(3L, 1L, 2L), c(6L, 4L, 5L)), e))
-"""
-
-
 @needs_r
-def test_reads_are_equalised_within_pairs() -> None:
-    env = {"PATH": "/usr/bin:/bin", "STATS": str(ps.stats_dir())}
-    proc = subprocess.run(  # noqa: S603
-        [RSCRIPT, "--vanilla", "-e", EQUALISE_CHECK],
-        env=env,
-        capture_output=True,
-        text=True,
-        timeout=120,
-        check=False,
-    )
-    assert proc.returncode == 0, proc.stderr
+def test_uneven_pairs_are_deterministic_across_repeats() -> None:
+    smp = _samples(8, 0.8, seed=11)
+    for name, col in smp.items():
+        if name.endswith("control"):
+            col[:] = [4 * v for v in col]
+    r1 = ps.fit_pairs(_study(smp), rscript=Path(RSCRIPT))
+    r2 = ps.fit_pairs(_study(smp), rscript=Path(RSCRIPT))
+    for k in ("estimate", "se", "ci_low", "ci_high", "p_value"):
+        assert r1[k] == pytest.approx(r2[k], rel=0, abs=1e-15)
 
 
 @needs_r

@@ -161,11 +161,11 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
 - For comparison, testing single cells instead of donors gave false alarms
   [more than 90% of the time](validation/methods/README.md).
 - Uneven numbers of cells used to cause false alarms in the random-set check and in
-  paired verdicts. Version 0.8 corrects this; on
-  [89 real longitudinal blood pairs](validation/paired/README.md) equalised paired false
-  alarms were 4.3% to 5.4%. However, with strongly uneven cell counts (50 vs 200),
-  single-draw read thinning flipped 9% of null verdicts across random seeds, so paired
-  mode remains experimental. Repeat paired or uneven analyses made with older versions.
+  paired verdicts. Paired mode now uses the same deterministic background-adjusted score
+  (`wb_score`) as independent donors, with no random thinning; on
+  [89 real longitudinal blood pairs](validation/paired/README.md) false alarms were 4.1% to
+  5.4% with zero one-sided excesses. Repeat paired or uneven analyses made with older
+  versions.
 - Signatures must include both "up" and "down" genes; one-sided gene lists are not supported.
 - The heart example can be rebuilt from public data. The diabetes one cannot:
   its gene mapping and protocol are private while data rights are reviewed.
