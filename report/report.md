@@ -170,13 +170,12 @@ different question: whether these genes stand out from others.
 
 # Compared with existing methods
 
-We ran other methods on the same kind of random splits, again under a protocol fixed
-beforehand, and without adjusting for age and sex. This study used version 0.8, which was
-more cautious than the current one. Five methods ask whether the groups
-differ: Replicell; an ordinary *t* test on its score; scanpy's per-nucleus gene score,
-which follows Tirosh et al. [-@Tirosh_2016], tested across nuclei or averaged per donor;
-and `fry` from limma [@Ritchie_2015]. Three ask whether these genes stand out from
-others: the random-gene check and two settings of `camera` [@Wu_2012].
+We ran other methods on the same kind of random splits, under a protocol fixed in the
+repository before running, and without adjusting for age and sex. Five methods ask whether
+the groups differ: Replicell (version 0.9); an ordinary *t* test on its score; scanpy's
+per-nucleus gene score, which follows Tirosh et al. [-@Tirosh_2016], tested across nuclei
+or averaged per donor; and `fry` from limma [@Ritchie_2015]. Three ask whether these genes
+stand out from others: the random-gene check and two settings of `camera` [@Wu_2012].
 
 {{methods}}
 
@@ -184,18 +183,23 @@ others: the random-gene check and two settings of `camera` [@Wu_2012].
 than 90% of comparisons, and once all methods were set to the same false-alarm rate it
 was also the worst at finding true differences. `camera` with its default setting had a
 similar problem, because the default assumes that genes in a set vary almost
-independently. Estimating the correlation from the data largely solved it.
+independently. Estimating the correlation from the data largely solved it, though it still
+had a small excess at four donors per group (6.8%).
 
-**Replicell found more than `fry` and the averaged nucleus scores,** but it was slightly too
-cautious: an ordinary *t* test on its own score found 53% of differences instead of 49%,
-with false alarms close to 5%. That test had a small excess (6.3%) with uneven nuclei.
+**Replicell v0.9 kept false alarms near 5% across all five null scenarios** (4.6% to 5.5%)
+and found more true differences than `fry` (53% against 47%) and than averaged nucleus
+scores (43%). In this balanced, unadjusted design, HC2 with Satterthwaite degrees of
+freedom reduces algebraically to the ordinary two-sample *t* test on the same score, so
+both gave identical results (53.1% found; label: equivalent). Their difference appears
+only when groups have unequal sizes, unequal variances or covariates (Appendix B). With
+50 against 200 nuclei, total false alarms were 5.5%, with a small residual lean towards
+the group with fewer nuclei (3.6% lower against 1.9% higher; down from 4.5% in version 0.8).
 
-**One further weakness appeared.** With 50 against 200 nuclei, Replicell's total was 5.4%,
-but 4.5% was in one direction, where 2.5% is expected: the group with fewer nuclei looked
-lower. Version 0.9 was built to correct both weaknesses (Appendix B).
+An earlier run of this same comparison on version 0.8 had exposed two weaknesses—HC3
+intervals were too cautious (49% found) and uneven nuclei leaned more strongly to one
+side—which motivated version 0.9 (Appendix B).
 
-The comparison has limits of its own. It was run on version 0.8 and has not been repeated on
-version 0.9. Every gene changed by the same amount, which suits
+The comparison has limits of its own. Every gene changed by the same amount, which suits
 methods that average genes. limma's usual filter kept fewer than half of the signature
 genes. And we wrote both the software and the comparison.
 

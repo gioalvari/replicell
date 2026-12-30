@@ -266,8 +266,8 @@ def calibration() -> str:
 
 
 def methods() -> str:
-    """Table comparing Replicell with existing methods."""
-    res = load("validation/methods/results.json")
+    """Table comparing Replicell v0.9 with existing methods."""
+    res = load("validation/methods/results-v09.json")
     groups = {
         "Do the groups differ?": [
             ("Replicell", "replicell"),
