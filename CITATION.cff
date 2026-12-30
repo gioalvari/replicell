@@ -9,7 +9,7 @@ abstract: >-
 authors:
   - family-names: Alvari
     given-names: Giordano
-version: 0.9.2
+version: 0.9.3
 date-released: 2026-12-30
 doi: 10.5281/zenodo.25751932  # all versions
 license: Apache-2.0

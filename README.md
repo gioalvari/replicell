@@ -195,7 +195,7 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
 
 ## Cite
 
-Alvari, G. (2026). *Replicell* (version 0.9.2). Zenodo.
+Alvari, G. (2026). *Replicell* (version 0.9.3). Zenodo.
 <https://doi.org/10.5281/zenodo.25751932>
 
 This DOI always leads to the latest version. That page lists the DOI of each version.
