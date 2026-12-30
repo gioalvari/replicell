@@ -164,6 +164,8 @@ Open <http://127.0.0.1:8765> and load the synthetic demo.
   paired verdicts. Version 0.8 corrects this; in
   [our simulations](validation/random-sets/README.md) the paired verdict is now wrong
   4% to 6% of the time. Repeat paired or uneven analyses made with older versions.
+  Treat paired mode as experimental until it is validated on a real paired dataset.
+- Signatures must include both "up" and "down" genes; one-sided gene lists are not supported.
 - The heart example can be rebuilt from public data. The diabetes one cannot:
   its gene mapping and protocol are private while data rights are reviewed.
 - "Supported" means that a difference exists in the expected direction, not that it is as

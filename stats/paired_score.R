@@ -54,17 +54,31 @@ pr_pairs <- function(path, d) {
   list(case = case_col, control = ctrl_col)
 }
 
-# Same total in both samples of a pair. The draw does not depend on gene order.
+# Same total in both samples of a pair. The draw does not depend on gene order
+# or pair order/IDs: each pair derives its own deterministic seed from its counts.
 pr_equalise <- function(counts, case_col, ctrl_col, seed = PR_THIN_SEED) {
-  if (!is.null(seed)) set.seed(seed, kind = "Mersenne-Twister",
-                               normal.kind = "Inversion", sample.kind = "Rejection")
   genes <- order(rownames(counts), method = "radix")
+  w <- seq_along(genes)
+  w1 <- w %% 997
+  w2 <- (w + 31) %% 991
   total <- colSums(counts)
   for (i in seq_along(case_col)) {
     pair <- c(case_col[i], ctrl_col[i])
     j <- pair[which.max(total[pair])]
     p <- min(total[pair]) / total[j]
-    if (p < 1) counts[genes, j] <- stats::rbinom(length(genes), counts[genes, j], p)
+    if (p < 1) {
+      if (!is.null(seed)) {
+        x <- counts[genes, case_col[i]]
+        y <- counts[genes, ctrl_col[i]]
+        pair_seed <- as.integer(
+          (as.numeric(seed) + sum((x %% 65521) * w1) + sum((y %% 65521) * w2)) %%
+            2147483647
+        )
+        set.seed(pair_seed, kind = "Mersenne-Twister",
+                 normal.kind = "Inversion", sample.kind = "Rejection")
+      }
+      counts[genes, j] <- stats::rbinom(length(genes), counts[genes, j], p)
+    }
   }
   if (any(!is.finite(counts))) stop("thinning failed")
   counts
