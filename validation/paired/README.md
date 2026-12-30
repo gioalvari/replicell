@@ -67,17 +67,43 @@ pre-committed graduation rule (`< 0.15` and `< 5%`).
 
 ## What this means
 
-- Paired mode **stays experimental** in v0.9.
-- Its calibration on real longitudinal pairs is sound, and read equalisation is needed
-  when depths differ strongly.
-- Before graduating paired mode, single-draw thinning should be replaced (for example,
-  averaging scores over multiple deterministic thinnings or testing background-adjusted
-  paired scores) under its own protocol.
+- Single-draw read thinning (`pr_equalise()`) failed the seed-stability rule under uneven
+  cell counts.
+- In a [follow-up protocol](PROTOCOL-2.md) on the same 89 real pairs (new seed `20261238`),
+  we tested replacing `pr_equalise()` with the deterministic background-adjusted score
+  (`wb_score`) already used for independent donors.
+
+## Follow-up: deterministic `wb_score` (adopted)
+
+Every number is in [results-2.json](results-2.json). Zero random thinning, zero discarded
+reads, zero seed noise by construction.
+
+| Scenario (2,000 repeats) | Total false alarms (hi / lo) |
+|---|---:|
+| 6 pairs, all cells | 5.4% (2.6 / 2.8%) |
+| 10 pairs, all cells | 4.4% (1.7 / 2.7%) |
+| 20 pairs, all cells | 5.2% (2.4 / 2.8%) |
+| 40 pairs, all cells | 4.9% (2.2 / 2.7%) |
+| 10 pairs, 50 vs 200 cells | 4.6% (2.3 / 2.3%) |
+| 10 pairs, 50 vs 400 cells | 4.2% (2.0 / 2.2%) |
+| 10 pairs, 200 vs 400 cells | 4.1% (2.2 / 1.9%) |
+
+- **False alarms:** zero problems and zero serious problems among all 14 one-sided rates.
+- **Detection:** average 94.0% across the 7 effect scenarios (vs 94.0% for equalised reads;
+  difference −0.08 points). On `effect-1-10-cells-50-200`, the mean estimate rose from
+  0.601 to 0.748 because no reads are discarded.
+- **Adopted:** `stats/paired_score.R` now uses `wb_score` (no random thinning). Because
+  this was a second-stage test on the same 89 blood pairs, paired mode has not yet been
+  benchmarked on a second paired tissue.
 
 ## Run it again
 
+To repeat the adopted `wb_score` check:
+
 ```bash
 uv run --frozen --extra anndata python validation/paired/prepare.py DATA
-Rscript --vanilla validation/paired/simulate.R DATA OUT 2000 12 20261237
-python validation/paired/summarize.py OUT
+Rscript --vanilla validation/paired/simulate-control.R DATA OUT 2000 12 20261238
 ```
+
+To repeat the earlier `pr_equalise()` study, check out commit `587add9` and run
+`validation/paired/simulate.R`.

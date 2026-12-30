@@ -242,13 +242,16 @@ difference is supported. Users should read the estimate, not only the verdict.
   them, and the software cannot detect them.
 - **No clear failure.** We do not yet have an example in which a main signature clearly
   fails. In the Alzheimer study only secondary lists did.
-- **Paired mode is experimental.** Tested on 89 real longitudinal pairs of healthy blood
-  monocytes (seven days apart; @Gong_2025), equalised false alarms were 4.3% to 5.4% with
-  zero one-sided excesses. However, when cell counts were strongly uneven (50 against 200),
-  single-draw read thinning added Monte Carlo noise equal to 23% of the standard error and
-  flipped 9% of null verdicts across random seeds, failing our graduation rule. Paired
-  estimates are also smaller when samples are shallow, so they should not be compared with
-  estimates from different people.
+- **Paired evidence comes from one cohort.** Tested on 89 real longitudinal pairs of
+  healthy blood monocytes (seven days apart; @Gong_2025), the single-draw read thinning
+  from version 0.8 failed our seed-stability rule under uneven cell counts (50 against 200:
+  9% of null verdicts flipped across random seeds). Switching paired mode to the same
+  deterministic background-adjusted score (`wb_score`) in a follow-up protocol on the same
+  89 pairs removed seed noise completely and kept false alarms between 4.1% and 5.4% (zero
+  one-sided excesses), with no loss of detection. Because this was a second-stage test on
+  one blood cohort, paired mode has not yet been benchmarked on a second paired tissue.
+  Paired estimates are also smaller when samples are shallow, so they should not be compared
+  with estimates from different people.
 - **Two-sided signatures only.** Both "up" and "down" genes are required; one-sided gene
   sets (such as positive marker modules) are not supported.
 - **Multi-cohort synthesis is not evaluated here.** Appendix A summarises the random-effects
@@ -289,7 +292,7 @@ donor $i$, with a prior count of 2. With $U$ up genes and $D$ down genes, the sc
 
 $$s_i = \frac{1}{|U|}\sum_{g \in U} y_{gi} - \frac{1}{|D|}\sum_{g \in D} y_{gi}.$$
 
-For different people, each $y_{gi}$ is taken relative to the mean, in the same donor, of
+Each $y_{gi}$ is taken relative to the mean, in the same donor, of
 the other genes with similar average expression (up to 20 groups of genes). A shift
 that affects all such genes, for example because a donor has few cells, cancels. Because
 the prior count of 2 compresses log fold changes of weakly expressed genes and the
