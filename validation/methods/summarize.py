@@ -51,7 +51,12 @@ def main() -> None:
         out = scenarios.setdefault(name, {})
         if name.startswith("null"):
             rate = wilson(rows.p <= 0.05)
-            out[method] = {"false_alarms": rate, "judgement": judge(rate)}
+            out[method] = {
+                "false_alarms": rate,
+                "higher": wilson((rows.p <= 0.05) & (rows.sign > 0)),
+                "lower": wilson((rows.p <= 0.05) & (rows.sign < 0)),
+                "judgement": judge(rate),
+            }
             order = np.sort(rows.p.to_numpy())
             cutoff[name.removeprefix("null-"), method] = order[len(order) // 20 - 1]
         else:
