@@ -331,6 +331,7 @@ stopifnot(all(e <= m), identical(m[, low], e[, low]), all(low %in% same),
           abs(log(colSums(e)[1:3] / colSums(e)[4:6])) < 0.03)
 o <- sample(4000)
 stopifnot(identical(pr_equalise(m[o, ], 1:3, 4:6), e[o, ]))
+stopifnot(identical(pr_equalise(m, c(3L, 1L, 2L), c(6L, 4L, 5L)), e))
 """
 
 

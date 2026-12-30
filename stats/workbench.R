@@ -120,16 +120,28 @@ wb_control <- function(lc, up, down) {
   drop(crossprod(lc, g))
 }
 
-wb_score <- function(counts, up, down)
-  signature_score(counts, up, down) - wb_control(signature_logcpm(counts), up, down)
+wb_score <- function(counts, up, down) {
+  .check_counts(counts)
+  .check_arm(up, "up", counts)
+  .check_arm(down, "down", counts)
+  if (length(intersect(up, down)) > 0L) .stop_score("up and down overlap")
+  lc <- signature_logcpm(counts)
+  s <- colMeans(lc[up, , drop = FALSE]) - colMeans(lc[down, , drop = FALSE]) -
+    wb_control(lc, up, down)
+  s <- stats::setNames(as.numeric(s), colnames(counts))
+  if (any(!is.finite(s))) .stop_score("non-finite score")
+  s
+}
 
 # Satterthwaite df of the HC2 variance of the case coefficient under equal
 # variances: tr(MD)^2 / tr(MDMD), M = I - H, D = diag(a^2 / (1 - h)). It equals
 # the residual df in balanced two-group designs and is smaller otherwise.
 wb_df <- function(X) {
-  Q <- qr.Q(qr(X))
+  qrx <- qr(X)
+  if (qrx$rank < ncol(X)) wb_fail("rank-deficient design")
+  Q <- qr.Q(qrx)
   h <- rowSums(Q^2)
-  a <- drop(X %*% solve(crossprod(X)))[, "case"]
+  a <- drop(t(backsolve(qr.R(qrx), t(Q)))[, match("case", colnames(X)[qrx$pivot])])
   M <- diag(nrow(X)) - tcrossprod(Q)
   d <- a^2 / (1 - h)
   sum(a^2)^2 / sum(M^2 * outer(d, d))

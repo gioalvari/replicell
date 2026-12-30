@@ -99,7 +99,8 @@ signature is **supported**. If the interval had included zero, the answer would 
 **Step 7: look at the checks.**
 
 - *Random genes.* We repeated the analysis with 2,000 random sets of similar genes. None
-  reached the signature.
+  reached the signature (13.8% of random sets would themselves have been "supported",
+  reflecting broad transcriptional differences between diseased and control hearts).
 - *Cells and reads.* The groups are alike: a median of 653 nuclei in patients and 623 in
   controls.
 - *Other choices.* Four variants planned in advance give almost the same result (Figure 3).
@@ -135,7 +136,7 @@ reads at random from the "up" genes of controls and the "down" genes of cases.
 We did this in heart fibroblasts from 44 patients, and in blood monocytes from 92 healthy
 adults [@Gong_2025] and 132 women with lupus [@Perez_2022]. The method had been tuned on
 the heart data. The blood data had never been used in the project, and the limits for
-passing were fixed before the run.
+passing were fixed in the repository before running.
 
 {{errors}}
 
@@ -153,7 +154,7 @@ and sex with so few donors costs more: 44% in the heart. No single minimum numbe
 fits every study.
 
 **Signatures that replicate only in part are harder to confirm.** The figures above change
-every gene equally. In a later test, with rules fixed beforehand, we changed only some genes,
+every gene equally. In a later test, with rules fixed in the repository before running, we changed only some genes,
 by different amounts. With the same average change, results were close to those above, even
 when a quarter of the genes went the other way. When a quarter of the genes carried all of the
 change, 7 points fewer differences were found on average, so our figures are optimistic for
@@ -193,7 +194,8 @@ with false alarms close to 5%. That test had a small excess (6.3%) with uneven n
 but 4.5% was in one direction, where 2.5% is expected: the group with fewer nuclei looked
 lower. Version 0.9 was built to correct both weaknesses (Appendix B).
 
-The comparison has limits of its own. Every gene changed by the same amount, which suits
+The comparison has limits of its own. It was run on version 0.8 and has not been repeated on
+version 0.9. Every gene changed by the same amount, which suits
 methods that average genes. limma's usual filter kept fewer than half of the signature
 genes. And we wrote both the software and the comparison.
 
@@ -210,7 +212,11 @@ were the main analysis. The rules asked for at least half of the published chang
 **The answer was mixed.** The main list went in the published direction, but the
 difference was about one eighth of the expected one (Table 4). It is also fragile:
 adjusted for sequencing depth, its interval just reaches zero. The lists for microglia
-and oligodendrocyte precursors did not replicate.
+and oligodendrocyte precursors did not replicate. Note also that the inhibitory-neuron
+list contains only two "up" genes (and 50 "down"), making its score sensitive to those
+two genes, and that "Expected" (raw published log2 fold changes) is not on the exact same
+scale as Replicell's score, which shrinks changes in weakly expressed genes via a prior
+count of 2 and subtracts expression-matched background genes.
 
 **We cannot blame the counting of cells.** We made lists of the same size by counting
 people in a third group of brains. They shrank almost as much, and two of them did not
@@ -226,15 +232,22 @@ difference is supported. Users should read the estimate, not only the verdict.
 - **Narrow evidence.** The error rates come from two tissues, with one cell type and one
   main signature in each. They may differ elsewhere. Paired and pooled analyses were
   tested only on heart data.
-- **Equal groups by construction.** The simulations do not include bias from drugs,
-  tissue handling or cell labelling. Real case-control studies often have it, and the
-  software cannot detect it.
+- **Equal groups by construction.** The simulations add effects by binomial thinning of
+  reads without inter-gene co-expression, and do not include bias from drugs,
+  tissue handling, batch effects or cell labelling. Real case-control studies often have
+  them, and the software cannot detect them.
 - **No clear failure.** We do not yet have an example in which a main signature clearly
   fails. In the Alzheimer study only secondary lists did.
-- **Paired data are simulated.** Pairs were either two draws of nuclei from one donor
-  or two different people. No real paired study was used to measure the error rates.
-  Paired estimates are also smaller when samples are shallow, so they should not be
-  compared with estimates from different people.
+- **Paired mode is experimental.** Pairs were simulated from two draws of nuclei from one
+  donor or two different people; no real paired study was used to measure the error rates,
+  and sensitivity to the random thinning seed has not been quantified. Paired estimates are
+  also smaller when samples are shallow, so they should not be compared with estimates from
+  different people.
+- **Two-sided signatures only.** Both "up" and "down" genes are required; one-sided gene
+  sets (such as positive marker modules) are not supported.
+- **Multi-cohort synthesis is not evaluated here.** Appendix A summarises the random-effects
+  model for three or more cohorts, but this report does not benchmark it under true
+  between-study heterogeneity.
 - **Independence is assumed.** The software compares donor labels, but cannot verify
   that donors are distinct people or that two studies do not share them.
 - **Protocols are not formal preregistrations.** They were committed before each run,
@@ -272,12 +285,15 @@ $$s_i = \frac{1}{|U|}\sum_{g \in U} y_{gi} - \frac{1}{|D|}\sum_{g \in D} y_{gi}.
 
 For different people, each $y_{gi}$ is taken relative to the mean, in the same donor, of
 the other genes with similar average expression (up to 20 groups of genes). A shift
-that affects all such genes, for example because a donor has few cells, cancels.
+that affects all such genes, for example because a donor has few cells, cancels. Because
+the prior count of 2 compresses log fold changes of weakly expressed genes and the
+background mean is subtracted, the score is a relative, attenuated contrast rather than an
+unadjusted average log2 fold change.
 
 **Verdict.** For different people, a linear model compares the scores of cases and
 controls, with up to five covariates. The 95% interval uses HC2 standard errors
 [@Long_2000; @Zeileis_2020] and a *t* distribution with Satterthwaite degrees of freedom
-[@Pustejovsky_2018], which stay reliable when groups are small, unequal or differently
+[@Bell_2002; @Pustejovsky_2018], which stay reliable when groups are small, unequal or differently
 variable. At least four donors per group and
 three residual degrees of freedom are required. For two samples of the same person,
 the test is a one-sample *t* test on the differences, with at least six pairs. The
